@@ -33,6 +33,7 @@ Class MainWindow
     Private userControlLoadingPending As Boolean
     Private loadingOperationCount As Integer
     Private isSwitchingUser As Boolean
+    Private modeSwitchBackupPath As String = ""
 
     Public Sub New()
 
@@ -1432,12 +1433,16 @@ Class MainWindow
                 LoadPlanning()
             End Sub)
     End Sub
-    Sub LoadPlanning()
+    Public Sub LoadPlanning(Optional agentName As String = Nothing,
+                            Optional siteName As String = Nothing,
+                            Optional startDate As Date? = Nothing,
+                            Optional endDate As Date? = Nothing,
+                            Optional substitutionAgentName As String = Nothing)
         elpsLoading.Visibility = Visibility.Visible
         SelectAgentBtn(btnPlanning)
         iUserC = New usercAgentsPlanning(Sub()
                                              cctrlCentral.Content = iUserC
-                                         End Sub)
+                                         End Sub, agentName, siteName, startDate, endDate, substitutionAgentName)
         cctrlCentral.Content = iUserC
         elpsLoading.Visibility = Visibility.Collapsed
     End Sub
@@ -1976,10 +1981,12 @@ Class MainWindow
     Private Async Function SwitchToConnectedModeFromUIAsync() As Task
         If Not LocalModeBb OrElse Not btnReconnecter.IsEnabled Then Return
         If MessageBox.Show(
-            "La base locale sera sauvegardée et conservée, mais ses modifications ne seront pas fusionnées dans la base centrale." &
-            Environment.NewLine & "L'application passera ensuite en mode connecté et rechargera les données de la centrale." &
+            "Choisissez :" & Environment.NewLine &
+            "Oui : passer en mode connecté. La base locale sera archivée, sans fusion de ses modifications dans la base centrale." &
+            Environment.NewLine &
+            "Non : rester en mode local et continuer à travailler sur cette base." &
             Environment.NewLine & Environment.NewLine &
-            "Continuer ?",
+            "Souhaitez-vous passer en mode connecté ?",
             "Passer en mode connecté",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question) <> MessageBoxResult.Yes Then
@@ -1989,11 +1996,22 @@ Class MainWindow
 
         btnReconnecter.IsEnabled = False
         mitModeToggle.IsEnabled = False
+        modeSwitchBackupPath = ""
         Try
             Await RunWithLoadingAsync(AddressOf SwitchToConnectedMode,
                                       "Sauvegarde locale et connexion à la base centrale...")
+            MessageBox.Show(
+                "La bascule en mode connecté est terminée. La base locale a été conservée dans :" &
+                Environment.NewLine & modeSwitchBackupPath,
+                "Sauvegarde locale conservée",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information)
         Catch ex As Exception
             MessageBox.Show("Le passage en mode connecté a échoué. Vérifiez que la session locale est toujours active." &
+                            If(String.IsNullOrWhiteSpace(modeSwitchBackupPath),
+                               "",
+                               Environment.NewLine & "La copie de sauvegarde locale reste disponible ici :" &
+                               Environment.NewLine & modeSwitchBackupPath) &
                             Environment.NewLine & ex.Message,
                             "Erreur de bascule", MessageBoxButton.OK, MessageBoxImage.Error)
         Finally
@@ -2006,8 +2024,12 @@ Class MainWindow
     Private Async Function SwitchToLocalModeFromUIAsync() As Task
         If LocalModeBb OrElse Not mitModeToggle.IsEnabled Then Return
         If MessageBox.Show(
-            "La copie de travail sera sauvegardée puis utilisée en mode local. Les modifications faites en mode local ne seront pas fusionnées dans la base centrale." &
-            Environment.NewLine & Environment.NewLine & "Continuer ?",
+            "Choisissez :" & Environment.NewLine &
+            "Oui : passer en mode local. La copie de travail actuelle sera archivée ; les modifications locales ne seront pas synchronisées automatiquement." &
+            Environment.NewLine &
+            "Non : rester en mode connecté." &
+            Environment.NewLine & Environment.NewLine &
+            "Souhaitez-vous passer en mode local ?",
             "Passer en mode local",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question) <> MessageBoxResult.Yes Then
@@ -2017,11 +2039,23 @@ Class MainWindow
 
         btnReconnecter.IsEnabled = False
         mitModeToggle.IsEnabled = False
+        modeSwitchBackupPath = ""
         Try
             Await RunWithLoadingAsync(AddressOf SwitchToLocalMode,
                                       "Sauvegarde et passage en mode local...")
+            MessageBox.Show(
+                "La bascule en mode local est terminée. La copie de travail connectée a été conservée dans :" &
+                Environment.NewLine & modeSwitchBackupPath,
+                "Sauvegarde conservée",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information)
         Catch ex As Exception
-            MessageBox.Show("Le passage en mode local a échoué." & Environment.NewLine & ex.Message,
+            MessageBox.Show("Le passage en mode local a échoué." &
+                            If(String.IsNullOrWhiteSpace(modeSwitchBackupPath),
+                               "",
+                               Environment.NewLine & "La copie de sauvegarde reste disponible ici :" &
+                               Environment.NewLine & modeSwitchBackupPath) &
+                            Environment.NewLine & ex.Message,
                             "Erreur de bascule", MessageBoxButton.OK, MessageBoxImage.Error)
         Finally
             btnReconnecter.IsEnabled = LocalModeBb
@@ -2064,6 +2098,7 @@ Class MainWindow
             "ManA-avant-mode-local-" & DateTime.Now.ToString("yyyyMMdd-HHmmss") & "-" &
             Guid.NewGuid().ToString("N") & ".sqlite")
         CreateValidatedSQLiteSnapshot(connectedDatabasePath, backupPath)
+        modeSwitchBackupPath = backupPath
 
         Dim localUserLevel As Integer
         Try
@@ -2203,6 +2238,7 @@ Class MainWindow
             "ManA-local-" & DateTime.Now.ToString("yyyyMMdd-HHmmss") & "-" &
             Guid.NewGuid().ToString("N") & ".sqlite")
         CreateValidatedSQLiteSnapshot(originalDatabasePath, localBackupPath)
+        modeSwitchBackupPath = localBackupPath
 
         If Not LoadUserProfil(centralUserLevel, centralConnectionString) Then
             LoadUserProfil(originalUserLevel, originalLocalConnectionString)

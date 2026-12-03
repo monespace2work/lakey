@@ -90,6 +90,10 @@ Public Class usercAgentsAbsences
         dtpFin.SelectedDate = Today
         dtpFin.DisplayDateStart = DateCreationSociete
         dtpFin.DisplayDateEnd = FinDuMois(Today.AddMonths(12))
+        If selectedAgentRef > 0 Then
+            Dim selectedAgentName As String = MyStatValStr("select NomPrenoms from agents where RefAgent=" & selectedAgentRef, LocalConnxStr)
+            If CbxNom.Items.Contains(selectedAgentName) Then CbxNom.SelectedItem = selectedAgentName
+        End If
 
         dtpFinSdb.SelectedDate = Today
         dtpFinSdb.DisplayDateStart = DateCreationSociete
@@ -312,6 +316,9 @@ Public Class usercAgentsAbsences
     End Sub
 
     Private Async Sub btnSave_Click(sender As Object, e As RoutedEventArgs) Handles btnSave.Click
+        Dim savedAgentName As String = Convert.ToString(CbxNom.SelectedItem)
+        Dim savedStartDate As Date = dtpDebut.SelectedDate.GetValueOrDefault()
+        Dim savedEndDate As Date = dtpFin.SelectedDate.GetValueOrDefault()
         If dtpDebut.SelectedDate.HasValue AndAlso dtpDebut.SelectedDate = Today Then
             If MsgBox("La date <" & dtpDebut.SelectedDate & "> est elle correcte ?", MsgBoxStyle.YesNo) = MsgBoxResult.No Then
                 dtpDebut.Focus()
@@ -325,6 +332,7 @@ Public Class usercAgentsAbsences
                     If SaveNewAbsences() Then
                         MsgBox("Données enregistrer avec succès")
                         Await RefreshAfterDatabaseMutationAsync(Sub() ResetValues())
+                        OfferPlanningSubstitution(savedAgentName, savedStartDate, savedEndDate)
                         stpSaisie.Visibility = Visibility.Collapsed
                         btnNewData.Visibility = Visibility.Visible
                         btnReduir.Visibility = Visibility.Collapsed
@@ -345,6 +353,7 @@ Public Class usercAgentsAbsences
                         stpSaisie.Visibility = Visibility.Collapsed
                         btnNewData.Visibility = Visibility.Visible
                         Await RefreshAfterDatabaseMutationAsync(Sub() ResetValues())
+                        OfferPlanningSubstitution(savedAgentName, savedStartDate, savedEndDate)
                     Else
                         MsgBox("Erreur d'enregistrement")
                         stpSaisie.Visibility = Visibility.Visible
@@ -571,6 +580,9 @@ Public Class usercAgentsAbsences
 
 
     Private Async Sub btnSaveContinue_Click(sender As Object, e As RoutedEventArgs) Handles btnSaveContinue.Click
+        Dim savedAgentName As String = Convert.ToString(CbxNom.SelectedItem)
+        Dim savedStartDate As Date = dtpDebut.SelectedDate.GetValueOrDefault()
+        Dim savedEndDate As Date = dtpFin.SelectedDate.GetValueOrDefault()
         If dtpDebut.SelectedDate.HasValue AndAlso dtpDebut.SelectedDate = Today Then
             If MsgBox("La date <" & dtpDebut.SelectedDate & "> est elle correcte ?", MsgBoxStyle.YesNo) = MsgBoxResult.No Then
                 dtpDebut.Focus()
@@ -584,6 +596,7 @@ Public Class usercAgentsAbsences
                     If SaveNewAbsences() Then
                         MsgBox("Données enregistrer avec succès")
                         Await RefreshAfterDatabaseMutationAsync(Sub() ResetValues())
+                        OfferPlanningSubstitution(savedAgentName, savedStartDate, savedEndDate)
                         'stpSaisie.Visibility = Visibility.Collapsed
                         'btnNewData.Visibility = Visibility.Visible
                     Else
@@ -602,6 +615,7 @@ Public Class usercAgentsAbsences
                         'stpSaisie.Visibility = Visibility.Collapsed
                         'btnNewData.Visibility = Visibility.Visible
                         Await RefreshAfterDatabaseMutationAsync(Sub() ResetValues())
+                        OfferPlanningSubstitution(savedAgentName, savedStartDate, savedEndDate)
                     Else
                         MsgBox("Erreur d'enregistrement")
                         'stpSaisie.Visibility = Visibility.Visible
@@ -616,6 +630,27 @@ Public Class usercAgentsAbsences
 
         End If
 
+    End Sub
+
+    Private Sub OfferPlanningSubstitution(agentName As String, startDate As Date, endDate As Date)
+        If MessageBox.Show(
+            "Souhaitez-vous poursuivre avec le planning (substitution) pour l'agent « " & agentName & " » ?",
+            "Poursuivre avec le planning",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question) <> MessageBoxResult.Yes Then Return
+
+        Dim mainWindow As MainWindow = MainWindow.FindOpenMainWindow()
+        If mainWindow Is Nothing Then
+            MessageBox.Show("La fenêtre principale est introuvable.",
+                            "Ouverture du planning", MessageBoxButton.OK, MessageBoxImage.Error)
+            Return
+        End If
+        If String.IsNullOrWhiteSpace(agentName) Then
+            MessageBox.Show("L'agent de l'absence ne peut pas être identifié.",
+                            "Ouverture du planning", MessageBoxButton.OK, MessageBoxImage.Error)
+            Return
+        End If
+        mainWindow.LoadPlanning(substitutionAgentName:=agentName, startDate:=startDate, endDate:=endDate)
     End Sub
 
     Private Sub TbxObs_TextChanged(sender As Object, e As TextChangedEventArgs) Handles TbxObs.TextChanged

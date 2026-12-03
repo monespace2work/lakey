@@ -94,6 +94,10 @@ Public Class usercAgentsContrat
         dtpFinCrt.SelectedDate = Today
         dtpFinCrt.DisplayDateStart = DateCreationSociete
         dtpFinCrt.DisplayDateEnd = FinDuMois(Today.AddMonths(12))
+        If selectedAgentRef > 0 Then
+            Dim selectedAgentName As String = MyStatValStr("select NomPrenoms from agents where RefAgent=" & selectedAgentRef, LocalConnxStr)
+            If CbxNom.Items.Contains(selectedAgentName) Then CbxNom.SelectedItem = selectedAgentName
+        End If
 
         dtpDebutSearch.SelectedDate = CDate("25/" & Today.AddMonths(-1).ToString("MM/yyyy")) ' CDate("01/01/" & Today.Year)
         dtpFinSearch.SelectedDate = CDate("24/" & Today.ToString("MM/yyyy")) ' Today
@@ -457,6 +461,8 @@ Public Class usercAgentsContrat
     End Sub
 
     Private Async Sub btnSave_Click(sender As Object, e As RoutedEventArgs) Handles btnSave.Click
+        Dim savedAgentName As String = Convert.ToString(CbxNom.SelectedItem)
+        Dim savedMatricule As String = Convert.ToString(CbxNumMatr.SelectedItem)
         If dtpDebutCrt.SelectedDate.HasValue AndAlso dtpDebutCrt.SelectedDate = Today Then
             If MsgBox("La date <" & dtpDebutCrt.SelectedDate & "> est elle correcte ?", MsgBoxStyle.YesNo) = MsgBoxResult.No Then
                 dtpDebutCrt.Focus()
@@ -469,6 +475,7 @@ Public Class usercAgentsContrat
                     If SaveNewContrat() Then
                         MsgBox("Données enregistrer avec succès")
                         Await RefreshAfterDatabaseMutationAsync(Sub() ResetValues())
+                        OfferAffectationForAgent(savedAgentName, savedMatricule)
                         stpSaisie.Visibility = Visibility.Collapsed
                         btnNewData.Visibility = Visibility.Visible
                     Else
@@ -487,6 +494,7 @@ Public Class usercAgentsContrat
                 stpSaisie.Visibility = Visibility.Collapsed
                 btnNewData.Visibility = Visibility.Visible
                 Await RefreshAfterDatabaseMutationAsync(Sub() ResetValues())
+                OfferAffectationForAgent(savedAgentName, savedMatricule)
             Else
                 MsgBox("Erreur d'enregistrement")
                 stpSaisie.Visibility = Visibility.Visible
@@ -519,6 +527,8 @@ Public Class usercAgentsContrat
     End Sub
 
     Private Async Sub btnSaveContinue_Click(sender As Object, e As RoutedEventArgs) Handles btnSaveContinue.Click
+        Dim savedAgentName As String = Convert.ToString(CbxNom.SelectedItem)
+        Dim savedMatricule As String = Convert.ToString(CbxNumMatr.SelectedItem)
         If dtpDebutCrt.SelectedDate.HasValue AndAlso dtpDebutCrt.SelectedDate = Today Then
             If MsgBox("La date <" & dtpDebutCrt.SelectedDate & "> est elle correcte ?", MsgBoxStyle.YesNo) = MsgBoxResult.No Then
                 dtpDebutCrt.Focus()
@@ -531,6 +541,7 @@ Public Class usercAgentsContrat
                     If SaveNewContrat() Then
                         MsgBox("Données enregistrer avec succès")
                         Await RefreshAfterDatabaseMutationAsync(Sub() ResetValues())
+                        OfferAffectationForAgent(savedAgentName, savedMatricule)
                     Else
                     End If
                 Catch ex As Exception
@@ -544,6 +555,7 @@ Public Class usercAgentsContrat
                         'stpSaisie.Visibility = Visibility.Collapsed
                         'btnNewData.Visibility = Visibility.Visible
                         Await RefreshAfterDatabaseMutationAsync(Sub() ResetValues())
+                        OfferAffectationForAgent(savedAgentName, savedMatricule)
                     Else
                         MsgBox("Erreur d'enregistrement")
                         'stpSaisie.Visibility = Visibility.Visible
@@ -557,6 +569,27 @@ Public Class usercAgentsContrat
 
         End If
 
+    End Sub
+
+    Private Sub OfferAffectationForAgent(agentName As String, matricule As String)
+        If MessageBox.Show(
+            "Souhaitez-vous poursuivre avec l'affectation pour l'agent « " & agentName & " » ?",
+            "Poursuivre avec l'affectation",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question) <> MessageBoxResult.Yes Then Return
+
+        Dim mainWindow As MainWindow = MainWindow.FindOpenMainWindow()
+        If mainWindow Is Nothing Then
+            MessageBox.Show("La fenêtre principale est introuvable.",
+                            "Ouverture de l'affectation", MessageBoxButton.OK, MessageBoxImage.Error)
+            Return
+        End If
+        If String.IsNullOrWhiteSpace(agentName) Then
+            MessageBox.Show("L'agent du contrat ne peut pas être identifié.",
+                            "Ouverture de l'affectation", MessageBoxButton.OK, MessageBoxImage.Error)
+            Return
+        End If
+        mainWindow.OpenAgentRelatedView(agentName, MainWindow.AgentRelatedView.Affectation, matricule)
     End Sub
 
     Private Sub BtnAgentListeSearch_TextChanged(sender As Object, e As TextChangedEventArgs) Handles BtnAgentListeSearch.TextChanged

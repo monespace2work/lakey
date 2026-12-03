@@ -90,6 +90,10 @@ Public Class usercAgentsAffectation
         dtpFinAffect.SelectedDate = Today
         dtpFinAffect.DisplayDateStart = DateCreationSociete
         dtpFinAffect.DisplayDateEnd = FinDuMois(Today.AddMonths(12))
+        If selectedAgentRef > 0 Then
+            Dim selectedAgentName As String = MyStatValStr("select NomPrenoms from agents where RefAgent=" & selectedAgentRef, iConnxStr)
+            If CbxNom.Items.Contains(selectedAgentName) Then CbxNom.SelectedItem = selectedAgentName
+        End If
         ChangeYN = False
         dtpDebutSearch.SelectedDate = CDate("25/" & Today.AddMonths(-1).ToString("MM/yyyy")) ' CDate("01/01/" & Today.Year)
         dtpFinSearch.SelectedDate = CDate("24/" & Today.ToString("MM/yyyy")) ' Today
@@ -687,12 +691,29 @@ Public Class usercAgentsAffectation
             Catch ex As Exception
                 MessageBox.Show("L'affectation a été enregistrée, mais l'actualisation de l'écran a échoué : " & ex.Message)
             End Try
+            OfferPlanningForAffectation(agentName, newSite, startDate, endDate)
         Finally
             btnSave.IsEnabled = True
             btnSaveContinue.IsEnabled = True
             IsSaving = False
         End Try
     End Function
+
+    Private Sub OfferPlanningForAffectation(agentName As String, siteName As String, startDate As Date, endDate As Date)
+        If MessageBox.Show(
+            "Souhaitez-vous poursuivre avec le planning pour cette affectation de " & agentName & " ?",
+            "Poursuivre avec le planning",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question) <> MessageBoxResult.Yes Then Return
+
+        Dim mainWindow As MainWindow = MainWindow.FindOpenMainWindow()
+        If mainWindow Is Nothing Then
+            MessageBox.Show("La fenêtre principale est introuvable.",
+                            "Ouverture du planning", MessageBoxButton.OK, MessageBoxImage.Error)
+            Return
+        End If
+        mainWindow.LoadPlanning(agentName, siteName, startDate, endDate)
+    End Sub
 
     Private Sub BtnAgentListeSearch_TextChanged(sender As Object, e As TextChangedEventArgs) Handles BtnAgentListeSearch.TextChanged
         inputTimer.Stop()

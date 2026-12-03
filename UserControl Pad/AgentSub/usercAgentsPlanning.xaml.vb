@@ -18,13 +18,30 @@ Public Class usercAgentsPlanning
     Dim inputTimer As DispatcherTimer
     Dim MsgDelete As String = ""
     Dim retourDansMainWindow As Action
-    Public Sub New(clb As Action)
+    Private plannedAgentName As String
+    Private plannedSiteName As String
+    Private plannedStartDate As Date?
+    Private plannedEndDate As Date?
+    Private substitutionAgentName As String
+    Private navigationContextApplied As Boolean
+
+    Public Sub New(clb As Action,
+                   Optional agentName As String = Nothing,
+                   Optional siteName As String = Nothing,
+                   Optional startDate As Date? = Nothing,
+                   Optional endDate As Date? = Nothing,
+                   Optional substitutionAgent As String = Nothing)
 
         ' Cet appel est requis par le concepteur.
         InitializeComponent()
 
         ' Ajoutez une initialisation quelconque après l'appel InitializeComponent().
         retourDansMainWindow = clb
+        plannedAgentName = agentName
+        plannedSiteName = siteName
+        plannedStartDate = startDate
+        plannedEndDate = endDate
+        substitutionAgentName = substitutionAgent
     End Sub
 
     Private Sub UserControl_Loaded(sender As Object, e As RoutedEventArgs)
@@ -63,8 +80,63 @@ Public Class usercAgentsPlanning
         inputTimer.Interval = TimeSpan.FromSeconds(5)
         AddHandler inputTimer.Tick, AddressOf OnInputTimerElapsed
         isPlanloaded = True
+        If Not navigationContextApplied Then
+            ApplyNavigationContext()
+            navigationContextApplied = True
+        End If
 
         elpStatus.Visibility = Visibility.Collapsed
+    End Sub
+
+    Private Sub ApplyNavigationContext()
+        Dim agentName As String = If(String.IsNullOrWhiteSpace(substitutionAgentName), plannedAgentName, substitutionAgentName)
+        If plannedStartDate.HasValue AndAlso plannedEndDate.HasValue Then
+            dtpDebutSearch.SelectedDate = plannedStartDate.Value
+            dtpFinSearch.SelectedDate = plannedEndDate.Value
+            If Not String.IsNullOrWhiteSpace(plannedAgentName) Then
+                dtpDebut12H24H.SelectedDate = plannedStartDate.Value
+                dtpFin12H24H.SelectedDate = plannedEndDate.Value
+                dtpDebutHebdo.SelectedDate = plannedStartDate.Value
+                dtpFinHebdo.SelectedDate = plannedEndDate.Value
+            End If
+        End If
+
+        If Not String.IsNullOrWhiteSpace(plannedSiteName) AndAlso cbxSite.Items.Contains(plannedSiteName) Then
+            cbxSite.SelectedItem = plannedSiteName
+        End If
+
+        If Not String.IsNullOrWhiteSpace(plannedAgentName) AndAlso CbxNomHebdo.Items.Contains(plannedAgentName) Then
+            CbxNomHebdo.SelectedItem = plannedAgentName
+            xpdPlanHebdo.IsExpanded = True
+        End If
+
+        If Not String.IsNullOrWhiteSpace(substitutionAgentName) Then
+            xpdPlanSubst.IsExpanded = True
+            If plannedStartDate.HasValue AndAlso plannedEndDate.HasValue Then
+                dtpDebutSubst.SelectedDate = plannedStartDate.Value
+                dtpFinSubst.SelectedDate = plannedEndDate.Value
+            End If
+            If LoadPlanSubst() Then
+                If plannedEndDate.HasValue Then dtpFinSubst.SelectedDate = plannedEndDate.Value
+                stpSubstContent.Visibility = Visibility.Visible
+                If CbxAgentSortant.Items.Contains(substitutionAgentName) Then
+                    CbxAgentSortant.SelectedItem = substitutionAgentName
+                End If
+            Else
+                stpSubstContent.Visibility = Visibility.Collapsed
+            End If
+        End If
+
+        If Not String.IsNullOrWhiteSpace(agentName) Then
+            BtnAgentListeSearch.Text = agentName
+            SearchPlanning(agentName)
+        End If
+    End Sub
+
+    Private Sub ApplyScheduledAgentContext()
+        If String.IsNullOrWhiteSpace(plannedAgentName) Then Return
+        If CbxNom12H.Items.Contains(plannedAgentName) Then CbxNom12H.SelectedItem = plannedAgentName
+        If CbxNom24H1.Items.Contains(plannedAgentName) Then CbxNom24H1.SelectedItem = plannedAgentName
     End Sub
     Sub SearchPlanning(KeyWord As String)
         elpStatus.Visibility = Visibility.Visible
@@ -228,8 +300,8 @@ Public Class usercAgentsPlanning
         LoadPlan12h = False
 
         If cbxSite.SelectedIndex >= 0 And Not is12Hloaded Then
-            If FilmyCbx("select NomPrenoms from agents where Actif=1 order by NomPrenoms", CbxNom12H, LocalConnxStr) Then
-                If FilmyCbx("select NomPrenoms from agents where Actif=1 order by NomPrenoms", CbxNomRemplace12H, LocalConnxStr) Then
+            If FilmyCbx("select a.AgentAffect from affectation a where a.FinAffect>=date() and a.SiteAffect like '" & cbxSite.SelectedItem & "' order by a.AgentAffect", CbxNom12H, LocalConnxStr) Then
+                If FilmyCbx("select a.AgentAffect from affectation a where a.FinAffect>=date() and a.SiteAffect like '" & cbxSite.SelectedItem & "' order by a.AgentAffect", CbxNomRemplace12H, LocalConnxStr) Then
 
                 End If
                 FilmyCbx("select d.JourRepos from PosteRepos d where d.Actif=1 order by d.Ordre", CbxJrRepos, LocalConnxStr)
@@ -241,7 +313,7 @@ Public Class usercAgentsPlanning
     Function LoadPlan24h() As Boolean
         LoadPlan24h = False
         If cbxSite.SelectedIndex >= 0 And Not is24Hloaded Then
-            If FilmyCbx("select NomPrenoms from agents where Actif=1 order by NomPrenoms", CbxNom24H1, LocalConnxStr) And FilmyCbx("select NomPrenoms from agents where Actif=1 order by NomPrenoms", CbxNom24H2, LocalConnxStr) Then
+            If FilmyCbx("select a.AgentAffect from affectation a where a.FinAffect>=date() and a.SiteAffect like '" & cbxSite.SelectedItem & "' order by a.AgentAffect", CbxNom24H1, LocalConnxStr) And FilmyCbx("select a.AgentAffect from affectation a where a.FinAffect>=date() and a.SiteAffect like '" & cbxSite.SelectedItem & "' order by a.AgentAffect", CbxNom24H2, LocalConnxStr) Then
                 is24Hloaded = True
             Else
                 is24Hloaded = False
@@ -274,7 +346,7 @@ Public Class usercAgentsPlanning
                 CbxAgentSortant.Items.Insert(0, "*")
                 CbxPosteRemplace.Items.Insert(0, "*")
                 'MsgBox(CbxPosteRemplace.Items.Count)
-                dtpFinSubst.SelectedDate = CDate("31/12/" & Today.Year)
+                If Not dtpFinSubst.SelectedDate.HasValue Then dtpFinSubst.SelectedDate = CDate("31/12/" & Today.Year)
 
                 LoadPlanSubst = True
             Else
@@ -343,6 +415,7 @@ Public Class usercAgentsPlanning
                     xpdPlan12H.IsExpanded = True
                     LoadPlan12h()
                 End If
+                ApplyScheduledAgentContext()
             Else
                 xpdPlan24H.Visibility = Visibility.Collapsed
                 xpdPlan12H.Visibility = Visibility.Collapsed

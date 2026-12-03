@@ -211,6 +211,8 @@ Public Class usercAgentsEntree
             End If
         End If
         If MsgBox("Enregister ces données ?", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
+            Dim savedAgentRef As Integer = RefAg
+            Dim savedAgentName As String = NomPrenomAg
             If NewData Then
                 Try
                     If SaveNewAgent() Then
@@ -219,6 +221,7 @@ Public Class usercAgentsEntree
                                                                     InitializeMyFields()
                                                                     SearchAgent(BtnAgentListeSearch.Text)
                                                                 End Sub)
+                        OfferContractForAgent(savedAgentRef, savedAgentName)
                         stpSaisie.Visibility = Visibility.Collapsed
                         btnNewAg.Visibility = Visibility.Visible
                     Else
@@ -239,6 +242,7 @@ Public Class usercAgentsEntree
                                                                     InitializeMyFields()
                                                                     SearchAgent(BtnAgentListeSearch.Text)
                                                                 End Sub)
+                        OfferContractForAgent(savedAgentRef, savedAgentName)
                         stpSaisie.Visibility = Visibility.Collapsed
                         btnNewAg.Visibility = Visibility.Visible
                     Else
@@ -254,6 +258,27 @@ Public Class usercAgentsEntree
             End If
 
         End If
+    End Sub
+
+    Private Sub OfferContractForAgent(agentRef As Integer, agentName As String)
+        If MessageBox.Show(
+            "Souhaitez-vous poursuivre avec le contrat pour l'agent « " & agentName & " » ?",
+            "Poursuivre avec le contrat",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question) <> MessageBoxResult.Yes Then Return
+
+        Dim mainWindow As MainWindow = MainWindow.FindOpenMainWindow()
+        If mainWindow Is Nothing Then
+            MessageBox.Show("La fenêtre principale est introuvable.",
+                            "Ouverture du contrat", MessageBoxButton.OK, MessageBoxImage.Error)
+            Return
+        End If
+        If agentRef <= 0 Then
+            MessageBox.Show("L'agent enregistré ne peut pas être identifié.",
+                            "Ouverture du contrat", MessageBoxButton.OK, MessageBoxImage.Error)
+            Return
+        End If
+        mainWindow.LoadContrat(agentRef)
     End Sub
     Function SaveNewAgent() As Boolean
         Dim istr As String = " insert into agents "
@@ -898,6 +923,8 @@ Public Class usercAgentsEntree
             End If
         End If
         If MsgBox("Enregister ces données ?", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
+            Dim savedAgentRef As Integer = RefAg
+            Dim savedAgentName As String = NomPrenomAg
             If NewData Then
                 Try
                     If SaveNewAgent() Then
@@ -906,6 +933,7 @@ Public Class usercAgentsEntree
                                                                     InitializeMyFields()
                                                                     SearchAgent(BtnAgentListeSearch.Text)
                                                                 End Sub)
+                        OfferContractForAgent(savedAgentRef, savedAgentName)
                         'stpSaisie.Visibility = Visibility.Collapsed
                         AfficheStat?.Invoke()
                     Else
@@ -926,6 +954,7 @@ Public Class usercAgentsEntree
                                                                     InitializeMyFields()
                                                                     SearchAgent(BtnAgentListeSearch.Text)
                                                                 End Sub)
+                        OfferContractForAgent(savedAgentRef, savedAgentName)
                         'stpSaisie.Visibility = Visibility.Collapsed
                         'btnNewAg.Visibility = Visibility.Visible
                     Else

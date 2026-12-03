@@ -36,7 +36,7 @@
                             <Button x:Name="btnImportCsv" Content="IMPORTER" Background="#FF757A0F" Foreground="White" Style="{StaticResource NewRecordButton}" MinWidth="110" Margin="20,12,8,12" Padding="5" ToolTip="Colonnes : Agent (nom), Date, Poste (code ou désignation). Une ligne par affectation."/>
                             <Button x:Name="btnRefresh" Content="ACTUALISER" Background="{DynamicResource ThemeSuccessButtonBrush}" Foreground="{DynamicResource ThemeSuccessButtonTextBrush}" Margin="30,12,12,12"  Width="100"/>
                         </StackPanel>
-                        </Grid>
+                    </Grid>
                 </StackPanel>
 
                 <Border  Grid.Column="1" Background="#FFF3E0FF" Margin=" 5" >
@@ -101,7 +101,7 @@
                                         <TextBlock Text="Site :" MinWidth="25" Margin="0,5,5,5" VerticalAlignment="Center" Foreground="White" Width="50"/>
                                         <TextBlock Text="* " Foreground="Red" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="14" />
                                         <Grid>
-                                            <ComboBox x:Name="cbxSite" MinWidth="150" Height="36" FontSize="14" VerticalAlignment="Top" />
+                                            <ComboBox x:Name="cbxSite" MinWidth="150" FontSize="14" />
                                             <!--TextBlock  x:Name="TblIndicationSite"  Text="Site " VerticalAlignment="Center" IsHitTestVisible="False" Foreground="Gray"/-->
                                         </Grid>
 

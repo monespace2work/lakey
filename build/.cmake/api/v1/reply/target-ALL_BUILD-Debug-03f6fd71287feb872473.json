@@ -22,16 +22,16 @@
 	"dependencies" : 
 	[
 		{
-			"id" : "ilakey::@056c4f61b0156d1d9b06"
+			"id" : "flutter_wrapper_plugin::@2bb09fbb03a373b2cb34"
+		},
+		{
+			"id" : "flutter_wrapper_app::@2bb09fbb03a373b2cb34"
 		},
 		{
 			"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df"
 		},
 		{
-			"id" : "flutter_wrapper_plugin::@2bb09fbb03a373b2cb34"
-		},
-		{
-			"id" : "flutter_wrapper_app::@2bb09fbb03a373b2cb34"
+			"id" : "ilakey::@056c4f61b0156d1d9b06"
 		}
 	],
 	"id" : "ALL_BUILD::@6890427a1f51a3e7e1df",
@@ -40,13 +40,13 @@
 	"orderDependencies" : 
 	[
 		{
-			"id" : "ilakey::@056c4f61b0156d1d9b06"
-		},
-		{
 			"id" : "flutter_wrapper_plugin::@2bb09fbb03a373b2cb34"
 		},
 		{
 			"id" : "flutter_wrapper_app::@2bb09fbb03a373b2cb34"
+		},
+		{
+			"id" : "ilakey::@056c4f61b0156d1d9b06"
 		}
 	],
 	"paths" : 
