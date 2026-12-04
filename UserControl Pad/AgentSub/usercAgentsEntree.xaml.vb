@@ -658,6 +658,7 @@ Public Class usercAgentsEntree
     End Function
 
     Private Function SaveAgentModification(agentUpdate As String) As Boolean
+        If Not CanPerformOfflineDatabaseAction("UPDATE", "Agent") Then Return False
         Try
             Dim writeConnectionString As String = ResolveMainDatabaseConnectionString(iConnxStr, True)
             Using connection As New SQLiteConnection(writeConnectionString)
@@ -1158,6 +1159,7 @@ Public Class usercAgentsEntree
     End Sub
 
     Private Async Sub btnDeleteAg_Click(sender As Object, e As RoutedEventArgs) Handles btnDeleteAg.Click
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Agent") Then Return
         'If SaveNewData("delete from Agents  where RefAgent=" & RefAg) Then InitialLoad()
         If MessageBox.Show("Voulez supprimer définitivement l'agent « " & NomPrenomAg & " » ainsi que ses contrats, affectations, absences, heures supplémentaires, sorties, plannings et références d'événements ? Une agence dont il est responsable devra d'abord être réaffectée.",
                            "SUPPRESSION ", MessageBoxButton.YesNo, MessageBoxImage.Warning) = MessageBoxResult.Yes Then
@@ -1177,6 +1179,7 @@ Public Class usercAgentsEntree
     End Sub
     Function DeleteAgent() As Boolean
         DeleteAgent = False
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Agent") Then Return False
         Dim agentName As String = Nothing
         Dim matricule As String = Nothing
         Try

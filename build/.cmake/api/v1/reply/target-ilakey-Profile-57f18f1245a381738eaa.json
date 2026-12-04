@@ -2,10 +2,10 @@
 	"artifacts" : 
 	[
 		{
-			"path" : "runner/Release/ilakey.exe"
+			"path" : "runner/Profile/ilakey.exe"
 		},
 		{
-			"path" : "runner/Release/ilakey.pdb"
+			"path" : "runner/Profile/ilakey.pdb"
 		}
 	],
 	"backtrace" : 1,
@@ -341,15 +341,15 @@
 	"dependencies" : 
 	[
 		{
+			"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df"
+		},
+		{
 			"backtrace" : 4,
 			"id" : "flutter_wrapper_app::@2bb09fbb03a373b2cb34"
 		},
 		{
 			"backtrace" : 8,
 			"id" : "flutter_assemble::@2bb09fbb03a373b2cb34"
-		},
-		{
-			"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df"
 		}
 	],
 	"id" : "ilakey::@056c4f61b0156d1d9b06",
@@ -359,7 +359,7 @@
 		[
 			{
 				"backtrace" : 3,
-				"path" : "E:/iclones/lakey/build/runner/Release"
+				"path" : "E:/iclones/lakey/build/runner/Profile"
 			}
 		],
 		"prefix" : 
@@ -385,7 +385,7 @@
 			},
 			{
 				"backtrace" : 4,
-				"fragment" : "..\\flutter\\Release\\flutter_wrapper_app.lib",
+				"fragment" : "..\\flutter\\Profile\\flutter_wrapper_app.lib",
 				"role" : "libraries"
 			},
 			{

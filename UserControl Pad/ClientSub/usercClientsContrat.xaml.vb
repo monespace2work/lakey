@@ -378,6 +378,7 @@ Public Class usercClientsContrat
     End Function
 
     Private Function SaveClientModification(clientUpdate As String) As Boolean
+        If Not CanPerformOfflineDatabaseAction("UPDATE", "Client") Then Return False
         Try
             Dim writeConnectionString As String = ResolveMainDatabaseConnectionString(iConnxStr, True)
             Using connection As New SQLiteConnection(writeConnectionString)
@@ -683,6 +684,7 @@ Public Class usercClientsContrat
     End Sub
     Function DeleteCtr() As Boolean
         DeleteCtr = False
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Client") Then Return False
         Dim clientName As String = Nothing
         If LocalModeBb Then MsgBox("Vous travaillez en MODE LOCAL ")
         Try
@@ -799,6 +801,7 @@ Public Class usercClientsContrat
     End Function
 
     Private Async Function DeleteClientAsync(rowView As DataRowView) As Task
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Client") Then Return
         If rowView IsNot Nothing AndAlso rowView.Row.ItemArray.Length > 1 Then
             If Not (CanDeleteDataOrdinary Or CanGlobalDataManage) Then Return
             RefCrt = rowView.Row.ItemArray(11).ToString

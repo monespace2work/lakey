@@ -185,6 +185,9 @@ Public Class usercAgentsAffectation
                                            observations As String,
                                            previousAffectationId As Integer,
                                            closePreviousAffectation As Boolean)
+        If LocalModeBb AndAlso (Not isNew OrElse closePreviousAffectation) Then
+            Throw New InvalidOperationException("La modification de l'affectation a été bloquée en mode local.")
+        End If
         Dim writeConnectionString As String = ResolveMainDatabaseConnectionString(iConnxStr, True)
         Using connection As New SQLiteConnection(writeConnectionString)
             connection.Open()
@@ -438,6 +441,9 @@ Public Class usercAgentsAffectation
     End Sub
 
     Private Sub DeleteAffectationTransaction(affectationId As Integer)
+        If LocalModeBb Then
+            Throw New InvalidOperationException("La suppression de l'affectation a été bloquée en mode local.")
+        End If
         Dim writeConnectionString As String = ResolveMainDatabaseConnectionString(iConnxStr, True)
         Using connection As New SQLiteConnection(writeConnectionString)
             connection.Open()
@@ -635,6 +641,13 @@ Public Class usercAgentsAffectation
             MessageBox.Show("La date de fin doit être postérieure à la date de début.")
             Return
         End If
+        Dim offlineAction As String =
+            If(Not NewData OrElse
+               (IdDernierAffectation > 0 AndAlso startDate < DateFinDernierAffectation),
+               "UPDATE",
+               "CREATE")
+        If Not CanPerformOfflineDatabaseAction(offlineAction, "Affectation") Then Return
+
         If startDate = Today AndAlso
            MsgBox("La date <" & startDate & "> est elle correcte ?", MsgBoxStyle.YesNo) = MsgBoxResult.No Then
             dtpDebutAffect.Focus()
@@ -787,12 +800,14 @@ Public Class usercAgentsAffectation
     End Sub
 
     Private Async Sub btnDeleteAg_Click(sender As Object, e As RoutedEventArgs) Handles btnDeleteAg.Click
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Affectation") Then Return
         If MessageBox.Show("Voulez supprimer cette donnée de " & Environment.NewLine & CbxNom.SelectedItem & " ? " & Environment.NewLine & "Continuer", "SUPPRESSION ", MessageBoxButton.YesNo, MessageBoxImage.Warning) = MessageBoxResult.Yes Then
             Await DeleteAffectationAsync(RefAffect)
         End If
     End Sub
 
     Private Async Sub cmiSuppr_Click(sender As Object, e As RoutedEventArgs) Handles cmiSuppr.Click
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Affectation") Then Return
         Dim rowView As DataRowView = TryCast(DgAgentAffectation.CurrentItem, DataRowView)
         If rowView IsNot Nothing AndAlso rowView.Row.ItemArray.Length > 1 Then
             Dim affectationId As Integer = Convert.ToInt32(rowView.Row.ItemArray(6))
@@ -803,6 +818,7 @@ Public Class usercAgentsAffectation
     End Sub
 
     Private Async Function DeleteAffectationAsync(affectationId As Integer) As Task
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Affectation") Then Return
         If IsSaving Then Return
 
         IsSaving = True

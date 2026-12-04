@@ -12,7 +12,7 @@
 	"artifacts" : 
 	[
 		{
-			"path" : "flutter/Profile/flutter_wrapper_app.lib"
+			"path" : "flutter/Debug/flutter_wrapper_plugin.lib"
 		}
 	],
 	"backtrace" : 1,
@@ -43,25 +43,25 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 75,
+				"line" : 59,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 84,
+				"line" : 72,
 				"parent" : 0
 			},
 			{
 				"command" : 2,
 				"file" : 0,
-				"line" : 80,
+				"line" : 68,
 				"parent" : 0
 			},
 			{
 				"command" : 4,
 				"file" : 0,
-				"line" : 79,
+				"line" : 63,
 				"parent" : 0
 			},
 			{
@@ -88,13 +88,19 @@
 			{
 				"command" : 6,
 				"file" : 1,
+				"line" : 45,
+				"parent" : 4
+			},
+			{
+				"command" : 6,
+				"file" : 1,
 				"line" : 44,
 				"parent" : 4
 			},
 			{
 				"command" : 7,
 				"file" : 0,
-				"line" : 81,
+				"line" : 69,
 				"parent" : 0
 			},
 			{
@@ -123,7 +129,7 @@
 			"compileCommandFragments" : 
 			[
 				{
-					"fragment" : "/DWIN32 /D_WINDOWS /W3 /GR /EHsc /MD /O2 /Ob2 /DNDEBUG -std:c++17"
+					"fragment" : "/DWIN32 /D_WINDOWS /W3 /GR /EHsc /MDd /Zi /Ob0 /Od /RTC1 -std:c++17"
 				},
 				{
 					"backtrace" : 5,
@@ -150,6 +156,10 @@
 				},
 				{
 					"backtrace" : 9,
+					"define" : "_DEBUG"
+				},
+				{
+					"backtrace" : 10,
 					"define" : "_HAS_EXCEPTIONS=0"
 				},
 				{
@@ -160,7 +170,7 @@
 			"includes" : 
 			[
 				{
-					"backtrace" : 10,
+					"backtrace" : 11,
 					"path" : "E:/iclones/lakey/ilakey/windows/flutter/ephemeral/cpp_client_wrapper/include"
 				},
 				{
@@ -173,7 +183,7 @@
 			{
 				"backtraces" : 
 				[
-					11
+					12
 				],
 				"standard" : "17"
 			},
@@ -181,22 +191,21 @@
 			[
 				0,
 				1,
-				2,
-				3
+				2
 			]
 		}
 	],
 	"dependencies" : 
 	[
 		{
-			"backtrace" : 2,
-			"id" : "flutter_assemble::@2bb09fbb03a373b2cb34"
+			"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df"
 		},
 		{
-			"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df"
+			"backtrace" : 2,
+			"id" : "flutter_assemble::@2bb09fbb03a373b2cb34"
 		}
 	],
-	"id" : "flutter_wrapper_app::@2bb09fbb03a373b2cb34",
+	"id" : "flutter_wrapper_plugin::@2bb09fbb03a373b2cb34",
 	"interfaceCompileDependencies" : 
 	[
 		{
@@ -218,8 +227,8 @@
 			"id" : "flutter::@2bb09fbb03a373b2cb34"
 		}
 	],
-	"name" : "flutter_wrapper_app",
-	"nameOnDisk" : "flutter_wrapper_app.lib",
+	"name" : "flutter_wrapper_plugin",
+	"nameOnDisk" : "flutter_wrapper_plugin.lib",
 	"orderDependencies" : 
 	[
 		{
@@ -240,15 +249,14 @@
 			[
 				0,
 				1,
-				2,
-				3
+				2
 			]
 		},
 		{
 			"name" : "CMake Rules",
 			"sourceIndexes" : 
 			[
-				4
+				3
 			]
 		}
 	],
@@ -272,14 +280,7 @@
 			"backtrace" : 1,
 			"compileGroupIndex" : 0,
 			"isGenerated" : true,
-			"path" : "flutter/ephemeral/cpp_client_wrapper/flutter_engine.cc",
-			"sourceGroupIndex" : 0
-		},
-		{
-			"backtrace" : 1,
-			"compileGroupIndex" : 0,
-			"isGenerated" : true,
-			"path" : "flutter/ephemeral/cpp_client_wrapper/flutter_view_controller.cc",
+			"path" : "flutter/ephemeral/cpp_client_wrapper/plugin_registrar.cc",
 			"sourceGroupIndex" : 0
 		},
 		{

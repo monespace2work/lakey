@@ -771,6 +771,7 @@ Public Class usercAgentsAbsences
 
     End Sub
     Function DeleteAbs() As Boolean
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Absence") Then Return False
         DeleteAbs = False
         Dim istr As String = " delete from Absences "
         istr += " where IdOp=" & RefAbs & " "

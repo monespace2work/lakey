@@ -150,6 +150,7 @@ Public Module AnniversaireService
     End Function
 
     Public Sub MarquerAnniversaireVu(connectionString As String, agentRef As Integer, year As Integer)
+        If Not CanPerformOfflineDatabaseAction("UPDATE", "Marqueur d'anniversaire") Then Return
         EnsureAcknowledgementTable(connectionString)
         Using connection As New SQLiteConnection(connectionString)
             connection.Open()

@@ -802,6 +802,24 @@ Public Class usercAgentsContrat
         openPointMensuel(debut, Fin, istr, "CDD ou CDI du " & debut.ToString("dd/MM/yyyy") & " au " & Fin.ToString("dd/MM/yyyy"), "CDD_CDI")
 
     End Sub
+
+    Private Sub btnPointEcheance_Click(sender As Object, e As RoutedEventArgs) Handles btnPointEcheance.Click
+        Dim debut As Date = Today
+        Dim Fin As Date = FinDuMois(Today)
+        Dim istr As String = "SELECT a.NomPrenoms, af.SiteAffect, "
+        istr &= "CAST((julianday('now') - julianday(c.DebutContr)) / 30.44 AS integer) AS Anciennete, n.IdNature "
+        istr &= "FROM ((contratstbl c JOIN Agents a ON c.NomPrenoms = a.NumMatr) "
+        istr &= "JOIN contratsnature n ON n.NatureContr = c.NaturContr) "
+        istr &= "JOIN affectation af ON af.AgentAffect = a.NomPrenoms "
+        istr &= "WHERE a.Actif = 1 AND c.FinContr >= date() "
+        istr &= "AND c.FinContr <= date('now', 'start of month', '+1 month', '-1 day') "
+        istr &= "AND af.FinAffect >= date() "
+        istr &= "ORDER BY n.IdNature, a.NomPrenoms"
+        openPointMensuel(debut, Fin, istr,
+                         "CONTRATS ARRIVANT À ÉCHÉANCE du " & debut.ToString("dd/MM/yyyy") & " au " & Fin.ToString("dd/MM/yyyy"),
+                         "Echeances_Contrats")
+    End Sub
+
     Sub AfficheProfilUser()
         If Not CanAddDataOrdinary Then
             btnNewData.Visibility = Visibility.Collapsed

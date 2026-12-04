@@ -1,6 +1,7 @@
 ﻿Imports System.Data
 Imports System.Data.SQLite
 Imports System.IO
+Imports System.Text.RegularExpressions
 'Imports System.Windows.Forms
 Module DbManipulation
     Public Const DefaultSQLiteBusyTimeoutMilliseconds As Integer = 15000
@@ -14,6 +15,75 @@ Module DbManipulation
     Public iMaxValue As Integer = 250
     Public CasValidation As Integer = 0
     Public Event GeneralDatabaseChanged As EventHandler
+    Private ReadOnly OfflineMergeExcludedTables As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
+        "AnniversaireVu", "JOPE", "SessLog", "Lada", "LadaWet"
+    }
+
+    Public Function CanPerformOfflineDatabaseAction(actionType As String, entity As String) As Boolean
+        If Not LocalModeBb Then Return True
+
+        Dim normalizedAction As String = If(actionType, "").Trim().ToUpperInvariant()
+        If (normalizedAction = "CREATE" OrElse normalizedAction = "INSERT" OrElse normalizedAction = "IMPORT") AndAlso
+           Not String.IsNullOrWhiteSpace(entity) AndAlso
+           Not OfflineMergeExcludedTables.Contains(entity.Trim()) Then
+            Return True
+        End If
+
+        MessageBox.Show(
+            "Cette action est bloquée en mode local pour éviter une modification qui ne serait pas reprise au retour en mode connecté." &
+            Environment.NewLine & "Seules les créations et importations de nouveaux enregistrements (hors comptes, profils, sessions, journal et marqueurs d'anniversaire) pourront être fusionnées. Les modifications et suppressions sont désactivées.",
+            "Action non disponible en mode local",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning)
+        Return False
+    End Function
+
+    Private Function CanExecuteDatabaseMutationInCurrentMode(commandText As String,
+                                                              connectionString As String) As Boolean
+        If Not LocalModeBb Then Return True
+
+        Dim connectionBuilder As SQLiteConnectionStringBuilder
+        Try
+            connectionBuilder = New SQLiteConnectionStringBuilder(connectionString)
+        Catch ex As ArgumentException
+            System.Diagnostics.Debug.WriteLine("Impossible d'identifier la base de l'action locale : " & ex.Message)
+            Return True
+        Catch ex As InvalidOperationException
+            System.Diagnostics.Debug.WriteLine("Impossible d'identifier la base de l'action locale : " & ex.Message)
+            Return True
+        End Try
+        If Not IsMainDatabasePath(connectionBuilder.DataSource) Then Return True
+
+        Dim statement As Match = Regex.Match(
+            If(commandText, ""),
+            "^\s*(?<verb>INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE|DELETE\s+FROM)\s+(?<table>\[[^\]]+\]|`[^`]+`|""[^""]+""|[A-Za-z_][A-Za-z0-9_$]*(?:\.(?:\[[^\]]+\]|`[^`]+`|""[^""]+""|[A-Za-z_][A-Za-z0-9_$]*))?)",
+            RegexOptions.IgnoreCase Or RegexOptions.CultureInvariant)
+        If statement.Success Then
+            Dim action As String = statement.Groups("verb").Value.ToUpperInvariant()
+            Dim tableName As String = statement.Groups("table").Value
+            Dim qualifierIndex As Integer = tableName.LastIndexOf("."c)
+            If qualifierIndex >= 0 Then tableName = tableName.Substring(qualifierIndex + 1)
+            tableName = tableName.Trim()
+            If tableName.Length >= 2 AndAlso
+               ((tableName.StartsWith("[", StringComparison.Ordinal) AndAlso tableName.EndsWith("]", StringComparison.Ordinal)) OrElse
+                (tableName.StartsWith("`", StringComparison.Ordinal) AndAlso tableName.EndsWith("`", StringComparison.Ordinal)) OrElse
+                (tableName.StartsWith("""", StringComparison.Ordinal) AndAlso tableName.EndsWith("""", StringComparison.Ordinal))) Then
+                tableName = tableName.Substring(1, tableName.Length - 2)
+            End If
+
+            If action = "UPDATE" AndAlso String.Equals(tableName, "SessLog", StringComparison.OrdinalIgnoreCase) Then
+                Return True
+            End If
+            If action.StartsWith("INSERT", StringComparison.Ordinal) AndAlso
+               Not action.Contains("REPLACE") AndAlso
+               commandText.IndexOf("ON CONFLICT", StringComparison.OrdinalIgnoreCase) < 0 AndAlso
+               Not OfflineMergeExcludedTables.Contains(tableName) Then
+                Return CanPerformOfflineDatabaseAction("INSERT", tableName)
+            End If
+        End If
+
+        Return CanPerformOfflineDatabaseAction("UPDATE", "Données existantes")
+    End Function
 
     Public Function ResolveMainDatabaseConnectionString(connectionString As String,
                                                        useGeneralDatabase As Boolean) As String
@@ -485,6 +555,160 @@ Module DbManipulation
         End Try
     End Sub
 
+    Public Function MergeMissingSQLiteRecords(localDatabasePath As String,
+                                              generalDatabasePath As String) As Long
+        Dim localPath As String = Path.GetFullPath(localDatabasePath)
+        Dim generalPath As String = Path.GetFullPath(generalDatabasePath)
+        If String.Equals(localPath, generalPath, StringComparison.OrdinalIgnoreCase) Then
+            Throw New InvalidOperationException("La base locale et la base générale désignent le même fichier.")
+        End If
+
+        Dim generalConnectionString As New SQLiteConnectionStringBuilder With {
+            .DataSource = generalPath,
+            .Version = 3,
+            .BusyTimeout = DefaultSQLiteBusyTimeoutMilliseconds
+        }
+        Using connection As New SQLiteConnection(generalConnectionString.ToString())
+            connection.Open()
+            Using command As New SQLiteCommand("PRAGMA foreign_keys = ON;", connection)
+                command.ExecuteNonQuery()
+            End Using
+            Using attachCommand As New SQLiteCommand("ATTACH DATABASE @localPath AS localdb;", connection)
+                attachCommand.Parameters.AddWithValue("@localPath", localPath)
+                attachCommand.ExecuteNonQuery()
+            End Using
+
+            Dim insertedRows As Long = 0
+            Using transaction As SQLiteTransaction = connection.BeginTransaction()
+                Using command As New SQLiteCommand("PRAGMA defer_foreign_keys = ON;", connection, transaction)
+                    command.ExecuteNonQuery()
+                End Using
+
+                Dim localTables As List(Of String) =
+                    GetSQLiteTableNames(connection, transaction, "localdb")
+                Dim generalTables As New HashSet(Of String)(
+                    GetSQLiteTableNames(connection, transaction, "main"),
+                    StringComparer.OrdinalIgnoreCase)
+
+                For Each tableName As String In localTables
+                    If OfflineMergeExcludedTables.Contains(tableName) Then Continue For
+
+                    Dim localRowCount As Long = CountSQLiteRows(connection, transaction, "localdb", tableName)
+                    If localRowCount = 0 Then Continue For
+                    If Not generalTables.Contains(tableName) Then
+                        Throw New InvalidOperationException(
+                            "La table locale « " & tableName & " » n'existe pas dans la base générale.")
+                    End If
+
+                    Dim localSchema = GetSQLiteTableSchema(connection, transaction, "localdb", tableName)
+                    Dim generalSchema = GetSQLiteTableSchema(connection, transaction, "main", tableName)
+                    Dim localColumns As New HashSet(Of String)(localSchema.Item1, StringComparer.OrdinalIgnoreCase)
+                    Dim generalColumns As New HashSet(Of String)(generalSchema.Item1, StringComparer.OrdinalIgnoreCase)
+                    Dim keyColumns As List(Of String) = generalSchema.Item2
+                    If keyColumns.Count = 0 OrElse keyColumns.Any(
+                        Function(columnName) Not localColumns.Contains(columnName)) Then
+                        Throw New InvalidOperationException(
+                            "La table « " & tableName & " » ne possède pas de clé primaire compatible pour une fusion sûre.")
+                    End If
+
+                    Dim sharedColumns As List(Of String) =
+                        generalSchema.Item1.Where(Function(columnName) localColumns.Contains(columnName)).ToList()
+                    If keyColumns.Any(Function(columnName) Not generalColumns.Contains(columnName)) OrElse
+                       keyColumns.Any(Function(columnName) Not sharedColumns.Contains(columnName, StringComparer.OrdinalIgnoreCase)) Then
+                        Throw New InvalidOperationException(
+                            "Les colonnes de clé primaire de la table « " & tableName & " » ne sont pas compatibles.")
+                    End If
+
+                    Dim columnList As String =
+                        String.Join(", ", sharedColumns.Select(Function(columnName) QuoteSQLiteIdentifier(columnName)))
+                    Dim selectColumns As String =
+                        String.Join(", ", sharedColumns.Select(
+                            Function(columnName) "localRow." & QuoteSQLiteIdentifier(columnName)))
+                    Dim keyMatch As String =
+                        String.Join(" AND ", keyColumns.Select(
+                            Function(columnName) "generalRow." & QuoteSQLiteIdentifier(columnName) &
+                                                 " IS localRow." & QuoteSQLiteIdentifier(columnName)))
+                    Dim mergeSql As String =
+                        "INSERT INTO main." & QuoteSQLiteIdentifier(tableName) & " (" & columnList & ") " &
+                        "SELECT " & selectColumns & " FROM localdb." & QuoteSQLiteIdentifier(tableName) & " AS localRow " &
+                        "WHERE NOT EXISTS (SELECT 1 FROM main." & QuoteSQLiteIdentifier(tableName) &
+                        " AS generalRow WHERE " & keyMatch & ");"
+                    Using mergeCommand As New SQLiteCommand(mergeSql, connection, transaction)
+                        insertedRows += mergeCommand.ExecuteNonQuery()
+                    End Using
+                Next
+
+                Using checkCommand As New SQLiteCommand("PRAGMA main.foreign_key_check;", connection, transaction)
+                    Using reader As SQLiteDataReader = checkCommand.ExecuteReader()
+                        If reader.Read() Then
+                            Throw New InvalidOperationException(
+                                "La fusion créerait une référence invalide dans la table « " &
+                                Convert.ToString(reader("table")) & " ». Aucune donnée n'a été fusionnée.")
+                        End If
+                    End Using
+                End Using
+                transaction.Commit()
+            End Using
+            Return insertedRows
+        End Using
+    End Function
+
+    Private Function GetSQLiteTableNames(connection As SQLiteConnection,
+                                         transaction As SQLiteTransaction,
+                                         schemaName As String) As List(Of String)
+        Dim tableNames As New List(Of String)
+        Using command As New SQLiteCommand(
+            "SELECT name FROM " & schemaName & ".sqlite_master " &
+            "WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;",
+            connection,
+            transaction)
+            Using reader As SQLiteDataReader = command.ExecuteReader()
+                While reader.Read()
+                    tableNames.Add(Convert.ToString(reader("name")))
+                End While
+            End Using
+        End Using
+        Return tableNames
+    End Function
+
+    Private Function CountSQLiteRows(connection As SQLiteConnection,
+                                     transaction As SQLiteTransaction,
+                                     schemaName As String,
+                                     tableName As String) As Long
+        Using command As New SQLiteCommand(
+            "SELECT COUNT(*) FROM " & schemaName & "." & QuoteSQLiteIdentifier(tableName) & ";",
+            connection,
+            transaction)
+            Return Convert.ToInt64(command.ExecuteScalar())
+        End Using
+    End Function
+
+    Private Function GetSQLiteTableSchema(connection As SQLiteConnection,
+                                          transaction As SQLiteTransaction,
+                                          schemaName As String,
+                                          tableName As String) As Tuple(Of List(Of String), List(Of String))
+        Dim columns As New List(Of String)
+        Dim primaryKeyColumns As New SortedDictionary(Of Integer, String)
+        Using command As New SQLiteCommand(
+            "PRAGMA " & schemaName & ".table_info(" & QuoteSQLiteIdentifier(tableName) & ");",
+            connection,
+            transaction)
+            Using reader As SQLiteDataReader = command.ExecuteReader()
+                While reader.Read()
+                    Dim columnName As String = Convert.ToString(reader("name"))
+                    columns.Add(columnName)
+                    Dim primaryKeyOrder As Integer = Convert.ToInt32(reader("pk"))
+                    If primaryKeyOrder > 0 Then primaryKeyColumns.Add(primaryKeyOrder, columnName)
+                End While
+            End Using
+        End Using
+        Return Tuple.Create(columns, primaryKeyColumns.Values.ToList())
+    End Function
+
+    Private Function QuoteSQLiteIdentifier(identifier As String) As String
+        Return """" & identifier.Replace("""", """""") & """"
+    End Function
+
     Public Function isLocalModeDd() As Boolean
         Return LocalModeBb
     End Function
@@ -737,6 +961,7 @@ Module DbManipulation
 
     Public Function SaveNewData(ByVal iCommandString As String, Optional iConnectStr As String = "Data Source=C:\LkyRess\ManA.sqlite;Version=3;") As Boolean
         SaveNewData = False
+        If Not CanExecuteDatabaseMutationInCurrentMode(iCommandString, iConnectStr) Then Return False
         Dim loadingWindow = BeginDataLoadIndicator()
         Try
             Dim writeConnectionString As String = ResolveMainDatabaseConnectionString(iConnectStr, True)
@@ -1247,6 +1472,7 @@ Module DbManipulation
 
     Public Function DeleteData(iCommandString As String, Optional iConnectStr As String = "Data Source=C:\LkyRess\ManA.sqlite;Version=3;") As Boolean
         DeleteData = False
+        If Not CanExecuteDatabaseMutationInCurrentMode(iCommandString, iConnectStr) Then Return False
         Dim myw As New WaitFrm
         myw.Show()
         Try
@@ -1939,6 +2165,14 @@ Module DbManipulation
                                   Optional cible As String = "",
                                   Optional details As String = "",
                                   Optional operateur As String = "")
+        Dim normalizedActionType As String = If(actionType, "").Trim()
+        If LocalModeBb AndAlso
+           (String.Equals(normalizedActionType, "UPDATE", StringComparison.OrdinalIgnoreCase) OrElse
+            String.Equals(normalizedActionType, "DELETE", StringComparison.OrdinalIgnoreCase)) Then
+            Throw New InvalidOperationException(
+                "Cette modification ou suppression a été annulée : les changements de données existantes ne sont pas repris lors de la fusion du mode local.")
+        End If
+
         EnsureJopeSchema(connection, transaction)
 
         Dim opText As String = If(operation, "").Trim()

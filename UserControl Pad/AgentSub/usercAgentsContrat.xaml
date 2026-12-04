@@ -35,6 +35,7 @@
                                 <Label Content="Point mensuel" Foreground="{DynamicResource ThemeSectionHeaderAccentBrush}" VerticalAlignment="Center"/>
                                 <Button x:Name="btnPointStage" Content="Stages" Margin="30,10,15,15" Padding="10,1" Background="{DynamicResource ThemeActionPointBrush}" ToolTip="POINT POUR LE SALAIRE" Foreground="{DynamicResource ThemeActionPointTextBrush}"/>
                                 <Button x:Name="btnPointCD" Content="CDD/I" Margin="15,10,15,15" Padding="10,1" Background="{DynamicResource ThemeActionPointBrush}" ToolTip="POINT POUR LE SALAIRE" Foreground="{DynamicResource ThemeActionPointTextBrush}"/>
+                                <Button x:Name="btnPointEcheance" Content="Échéance" Margin="15,10,15,15" Padding="10,1" Background="{DynamicResource ThemeActionPointBrush}" ToolTip="POINT DES CONTRATS ARRIVANT À ÉCHÉANCE CE MOIS-CI" Foreground="{DynamicResource ThemeActionPointTextBrush}"/>
                             </StackPanel>
                         </StackPanel>
                         </Grid>

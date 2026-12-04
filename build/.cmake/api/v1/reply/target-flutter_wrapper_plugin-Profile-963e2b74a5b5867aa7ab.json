@@ -12,7 +12,7 @@
 	"artifacts" : 
 	[
 		{
-			"path" : "flutter/Release/flutter_wrapper_plugin.lib"
+			"path" : "flutter/Profile/flutter_wrapper_plugin.lib"
 		}
 	],
 	"backtrace" : 1,
@@ -188,11 +188,11 @@
 	"dependencies" : 
 	[
 		{
-			"backtrace" : 2,
-			"id" : "flutter_assemble::@2bb09fbb03a373b2cb34"
+			"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df"
 		},
 		{
-			"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df"
+			"backtrace" : 2,
+			"id" : "flutter_assemble::@2bb09fbb03a373b2cb34"
 		}
 	],
 	"id" : "flutter_wrapper_plugin::@2bb09fbb03a373b2cb34",

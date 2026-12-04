@@ -34,6 +34,10 @@ Class MainWindow
     Private loadingOperationCount As Integer
     Private isSwitchingUser As Boolean
     Private modeSwitchBackupPath As String = ""
+    Private modeSwitchCentralBackupPath As String = ""
+    Private modeSwitchMergedRowCount As Long
+    Private modeSwitchMergeCompleted As Boolean
+    Private mergeLocalDataOnReconnect As Boolean
 
     Public Sub New()
 
@@ -1980,38 +1984,64 @@ Class MainWindow
 
     Private Async Function SwitchToConnectedModeFromUIAsync() As Task
         If Not LocalModeBb OrElse Not btnReconnecter.IsEnabled Then Return
-        If MessageBox.Show(
+        Dim mergeChoice As MessageBoxResult = MessageBox.Show(
             "Choisissez :" & Environment.NewLine &
-            "Oui : passer en mode connecté. La base locale sera archivée, sans fusion de ses modifications dans la base centrale." &
+            "Oui : ajouter à la base générale les enregistrements locaux qui lui manquent. La générale garde priorité pour les enregistrements déjà présents ; les suppressions locales ne sont pas répercutées. Comptes, profils, sessions et journal d'opérations sont exclus." &
             Environment.NewLine &
-            "Non : rester en mode local et continuer à travailler sur cette base." &
+            "Non : passer en mode connecté sans fusionner les données locales." &
+            Environment.NewLine &
+            "Annuler : rester en mode local." &
             Environment.NewLine & Environment.NewLine &
-            "Souhaitez-vous passer en mode connecté ?",
+            "La base locale sera sauvegardée. Si vous choisissez Oui, la base générale sera également sauvegardée avant la fusion.",
             "Passer en mode connecté",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question) <> MessageBoxResult.Yes Then
+            MessageBoxButton.YesNoCancel,
+            MessageBoxImage.Question)
+        If mergeChoice = MessageBoxResult.Cancel Then
             TestConnexionDbIcon()
             Return
         End If
 
+        mergeLocalDataOnReconnect = mergeChoice = MessageBoxResult.Yes
         btnReconnecter.IsEnabled = False
         mitModeToggle.IsEnabled = False
         modeSwitchBackupPath = ""
+        modeSwitchCentralBackupPath = ""
+        modeSwitchMergedRowCount = 0
+        modeSwitchMergeCompleted = False
         Try
             Await RunWithLoadingAsync(AddressOf SwitchToConnectedMode,
-                                      "Sauvegarde locale et connexion à la base centrale...")
+                                      If(mergeLocalDataOnReconnect,
+                                         "Sauvegarde des bases et fusion des nouveaux enregistrements...",
+                                         "Sauvegarde locale et connexion à la base centrale..."))
+            Dim completionMessage As String =
+                If(mergeLocalDataOnReconnect,
+                   "La fusion est terminée : " & modeSwitchMergedRowCount.ToString() &
+                   " nouvel(aux) enregistrement(s) ajouté(s). Les enregistrements déjà présents dans la base générale n'ont pas été remplacés." &
+                   Environment.NewLine & "Sauvegarde de la base générale :" &
+                   Environment.NewLine & modeSwitchCentralBackupPath,
+                   "Aucune fusion n'a été effectuée.")
             MessageBox.Show(
-                "La bascule en mode connecté est terminée. La base locale a été conservée dans :" &
+                "La bascule en mode connecté est terminée." & Environment.NewLine &
+                completionMessage & Environment.NewLine &
+                "Sauvegarde de la base locale :" &
                 Environment.NewLine & modeSwitchBackupPath,
-                "Sauvegarde locale conservée",
+                "Bascule terminée",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information)
         Catch ex As Exception
             MessageBox.Show("Le passage en mode connecté a échoué. Vérifiez que la session locale est toujours active." &
+                            If(modeSwitchMergeCompleted,
+                               Environment.NewLine & "La fusion a toutefois été validée : " &
+                               modeSwitchMergedRowCount.ToString() & " enregistrement(s) ajouté(s).",
+                               "") &
                             If(String.IsNullOrWhiteSpace(modeSwitchBackupPath),
                                "",
-                               Environment.NewLine & "La copie de sauvegarde locale reste disponible ici :" &
+                               Environment.NewLine & "La sauvegarde locale est disponible ici :" &
                                Environment.NewLine & modeSwitchBackupPath) &
+                            If(String.IsNullOrWhiteSpace(modeSwitchCentralBackupPath),
+                               "",
+                               Environment.NewLine & "La sauvegarde de la base générale est disponible ici :" &
+                               Environment.NewLine & modeSwitchCentralBackupPath) &
                             Environment.NewLine & ex.Message,
                             "Erreur de bascule", MessageBoxButton.OK, MessageBoxImage.Error)
         Finally
@@ -2024,8 +2054,11 @@ Class MainWindow
     Private Async Function SwitchToLocalModeFromUIAsync() As Task
         If LocalModeBb OrElse Not mitModeToggle.IsEnabled Then Return
         If MessageBox.Show(
-            "Choisissez :" & Environment.NewLine &
-            "Oui : passer en mode local. La copie de travail actuelle sera archivée ; les modifications locales ne seront pas synchronisées automatiquement." &
+            "En mode local, seules les créations et importations de nouveaux enregistrements (agents, clients, sites, contrats, affectations, absences, heures supplémentaires et planifications) pourront être fusionnées, si leurs clés n'entrent pas en conflit avec la base générale." &
+            Environment.NewLine &
+            "Les modifications et suppressions de données existantes ainsi que les sorties d'agents, les comptes et les profils ne seront pas reprises ; ces actions seront bloquées." &
+            Environment.NewLine & Environment.NewLine &
+            "Oui : passer en mode local. La copie de travail sera archivée." &
             Environment.NewLine &
             "Non : rester en mode connecté." &
             Environment.NewLine & Environment.NewLine &
@@ -2044,7 +2077,8 @@ Class MainWindow
             Await RunWithLoadingAsync(AddressOf SwitchToLocalMode,
                                       "Sauvegarde et passage en mode local...")
             MessageBox.Show(
-                "La bascule en mode local est terminée. La copie de travail connectée a été conservée dans :" &
+                "La bascule en mode local est terminée. Seules les créations et importations de nouveaux enregistrements seront fusionnées au retour ; les modifications, suppressions et sorties d'agents sont bloquées." &
+                Environment.NewLine & "La copie de travail connectée a été conservée dans :" &
                 Environment.NewLine & modeSwitchBackupPath,
                 "Sauvegarde conservée",
                 MessageBoxButton.OK,
@@ -2252,6 +2286,20 @@ Class MainWindow
         localSessionClosed = True
 
         Try
+            If mergeLocalDataOnReconnect Then
+                Dim generalBackupDirectory As String = GetConfiguredBackupDirectory()
+                IO.Directory.CreateDirectory(generalBackupDirectory)
+                Dim generalBackupPath As String = IO.Path.Combine(
+                    generalBackupDirectory,
+                    "ManA-general-avant-fusion-" & DateTime.Now.ToString("yyyyMMdd-HHmmss") & "-" &
+                    Guid.NewGuid().ToString("N") & ".sqlite")
+                CreateValidatedSQLiteSnapshot(centralDatabasePath, generalBackupPath)
+                modeSwitchCentralBackupPath = generalBackupPath
+                modeSwitchMergedRowCount =
+                    MergeMissingSQLiteRecords(originalDatabasePath, centralDatabasePath)
+                modeSwitchMergeCompleted = True
+            End If
+
             LocalModeBb = False
             StartGeneralDatabaseListener()
             UserName = connectedUserName

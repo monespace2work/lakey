@@ -362,6 +362,7 @@ Public Class usercClientsPoste
 
     End Function
     Function DeletePoste() As Boolean
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Poste") Then Return False
         DeletePoste = False
         Dim istr As String = " delete from postes "
         istr += " where IdPoste=" & RefPst & " "

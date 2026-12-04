@@ -445,6 +445,7 @@ Public Class usercClientsSite
     End Function
 
     Private Function SaveSiteModification(siteUpdate As String) As Boolean
+        If Not CanPerformOfflineDatabaseAction("UPDATE", "Site") Then Return False
         Try
             Dim writeConnectionString As String = ResolveMainDatabaseConnectionString(iConnxStr, True)
             Using connection As New SQLiteConnection(writeConnectionString)
@@ -831,6 +832,7 @@ Public Class usercClientsSite
     Function DeleteSite(ByRef deletedPostCount As Integer) As Boolean
         DeleteSite = False
         deletedPostCount = 0
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Site") Then Return False
         If LocalModeBb Then MsgBox("Vous travaillez en MODE LOCAL ")
         Try
             Using connection As New SQLiteConnection(ResolveMainDatabaseConnectionString(iConnxStr, True))
@@ -902,6 +904,7 @@ Public Class usercClientsSite
     End Function
 
     Private Async Function ConfirmAndDeleteSiteAsync(siteName As String) As System.Threading.Tasks.Task
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Site") Then Return
         Dim actionDescription As String = "la suppression du site « " & siteName & " », de ses postes associés et de leurs données liées"
         If MessageBox.Show("Voulez-vous supprimer définitivement le site « " & siteName & " » ainsi que ses postes associés et leurs données liées (planifications, affectations, événements, heures supplémentaires et sorties) ?",
                            "SUPPRESSION", MessageBoxButton.YesNo, MessageBoxImage.Warning) <> MessageBoxResult.Yes Then Return

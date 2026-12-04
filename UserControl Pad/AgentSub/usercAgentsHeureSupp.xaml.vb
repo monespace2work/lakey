@@ -350,6 +350,7 @@ Public Class usercAgentsHeureSupp
 
     End Function
     Function DeleteHS() As Boolean
+        If Not CanPerformOfflineDatabaseAction("DELETE", "Heure supplémentaire") Then Return False
         DeleteHS = False
         Dim istr As String = " delete from HeureSup "
         istr += " where IdHS=" & RefHS & " "

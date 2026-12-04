@@ -325,6 +325,7 @@ Public Class usercAgentsSortie
     End Function
 
     Private Sub btnSave_Click(sender As Object, e As RoutedEventArgs) Handles btnSave.Click
+        If Not CanPerformOfflineDatabaseAction("UPDATE", "Sortie d'agent") Then Return
         If MsgBox("Enregister ces données ?", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
             Try
                 If MsgBox(CbxNom.SelectedItem & "// sera effacé.e du PLANNING" & Chr(13) & "ABANDONNER ?", MsgBoxStyle.YesNo) = MsgBoxResult.No Then
@@ -382,6 +383,7 @@ Public Class usercAgentsSortie
     End Sub
 
     Private Sub btnSaveContinue_Click(sender As Object, e As RoutedEventArgs) Handles btnSaveContinue.Click
+        If Not CanPerformOfflineDatabaseAction("UPDATE", "Sortie d'agent") Then Return
         If MsgBox("Enregister ces données ?", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
             Try
                 If MsgBox(CbxNom.SelectedItem & "// sera effacé.e du PLANNING" & Chr(13) & "ABANDONNER ?", MsgBoxStyle.YesNo) = MsgBoxResult.No Then
