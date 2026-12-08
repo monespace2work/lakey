@@ -583,6 +583,8 @@ Module DbManipulation
                 Using command As New SQLiteCommand("PRAGMA defer_foreign_keys = ON;", connection, transaction)
                     command.ExecuteNonQuery()
                 End Using
+                Dim existingForeignKeyViolations As Dictionary(Of String, Long) =
+                    GetSQLiteForeignKeyViolationCounts(connection, transaction)
 
                 Dim localTables As List(Of String) =
                     GetSQLiteTableNames(connection, transaction, "localdb")
@@ -638,19 +640,41 @@ Module DbManipulation
                     End Using
                 Next
 
-                Using checkCommand As New SQLiteCommand("PRAGMA main.foreign_key_check;", connection, transaction)
-                    Using reader As SQLiteDataReader = checkCommand.ExecuteReader()
-                        If reader.Read() Then
-                            Throw New InvalidOperationException(
-                                "La fusion créerait une référence invalide dans la table « " &
-                                Convert.ToString(reader("table")) & " ». Aucune donnée n'a été fusionnée.")
-                        End If
-                    End Using
-                End Using
+                Dim mergedForeignKeyViolations As Dictionary(Of String, Long) =
+                    GetSQLiteForeignKeyViolationCounts(connection, transaction)
+                For Each violation As KeyValuePair(Of String, Long) In mergedForeignKeyViolations
+                    Dim existingCount As Long = 0
+                    existingForeignKeyViolations.TryGetValue(violation.Key, existingCount)
+                    If violation.Value > existingCount Then
+                        Dim violationDetails As String() = violation.Key.Split(ChrW(0))
+                        Throw New InvalidOperationException(
+                            "La fusion ajouterait une référence invalide dans la table « " &
+                            violationDetails(0) & " ». Aucune donnée n'a été fusionnée.")
+                    End If
+                Next
                 transaction.Commit()
             End Using
             Return insertedRows
         End Using
+    End Function
+
+    Private Function GetSQLiteForeignKeyViolationCounts(connection As SQLiteConnection,
+                                                        transaction As SQLiteTransaction) As Dictionary(Of String, Long)
+        Dim violationCounts As New Dictionary(Of String, Long)(StringComparer.Ordinal)
+        Using command As New SQLiteCommand("PRAGMA main.foreign_key_check;", connection, transaction)
+            Using reader As SQLiteDataReader = command.ExecuteReader()
+                While reader.Read()
+                    Dim violationKey As String =
+                        Convert.ToString(reader("table")) & ChrW(0) &
+                        Convert.ToString(reader("parent")) & ChrW(0) &
+                        Convert.ToString(reader("fkid"))
+                    Dim currentCount As Long = 0
+                    violationCounts.TryGetValue(violationKey, currentCount)
+                    violationCounts(violationKey) = currentCount + 1
+                End While
+            End Using
+        End Using
+        Return violationCounts
     End Function
 
     Private Function GetSQLiteTableNames(connection As SQLiteConnection,
@@ -1736,7 +1760,7 @@ Module DbManipulation
     End Function
     Public Function ResumeAgentActif(NomAgent As String) As String
         Dim iText As String = ""
-        Dim iStr As String = "select a.NomPrenoms,a.Contacts,af.SiteAffect,n.IdNature,c.FinContr,a.Sexe,a.Fonction, cast((julianday('now')-julianday(a.DateNaiss))/365.25 as integer) as age, cast((julianday('now')-julianday(a.DateEntree))/30.4375 as integer) as anciennete, "
+        Dim iStr As String = "select a.NomPrenoms,a.Contacts,af.SiteAffect,n.IdNature,c.FinContr,a.Sexe,a.Fonction, cast((julianday('now')-julianday(a.DateNaiss))/365.25 as integer) as age, cast((julianday('now')-julianday(c.DebutContr))/30.44 as integer) as anciennete, "
         iStr += " a.DateEntree,a.VilleResidence,a.Quartier "
         iStr += " from ((agents a join contratstbl c on a.NumMatr=c.NomPrenoms) join affectation af on af.AgentAffect=a.NomPrenoms) join contratsnature n on n.NatureContr=c.NaturContr   "
         iStr += " where a.Actif and c.FinContr>= date() and af.FinAffect>date() "

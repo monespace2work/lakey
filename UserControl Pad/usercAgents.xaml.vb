@@ -62,7 +62,7 @@ Public Class usercAgents
             Try
                 dtpDebutSearch.SelectedDate = CDate(DateStr)
                 dtpFinSearch.SelectedDate = Today
-                Dim iStr As String = "select ag.NomPrenoms,ag.Sexe,ag.Fonction,ag.Contacts, sit.NomSite,sit.Localisation as Ville,cast(strftime('%Y','now')-strftime('%Y',ag.DateNaiss) as integer) as Age,date(ag.DateNaiss) as DateNaiss,date(ag.DateEntree) as DateEntree,cast((julianday('now')-julianday(ag.DateEntree))/30.4375 as integer) as [Ancienneté(mois)] "
+                Dim iStr As String = "select ag.NomPrenoms,ag.Sexe,ag.Fonction,ag.Contacts, sit.NomSite,sit.Localisation as Ville,cast(strftime('%Y','now')-strftime('%Y',ag.DateNaiss) as integer) as Age,date(ag.DateNaiss) as DateNaiss,date(ag.DateEntree) as DateEntree,cast((julianday('now')-julianday((select c.DebutContr from contratstbl c where c.NomPrenoms=ag.NumMatr and c.FinContr>=date() order by c.DebutContr desc limit 1)))/30.44 as integer) as [Ancienneté(mois)] "
                 iStr += " from agents ag join affectation af on ag.NomPrenoms =af.AgentAffect join siteaffectation sit on sit.NomSite=af.SiteAffect "
                 iStr += " where af.FinAffect >='" & Today.ToString("yyyy-MM-dd") & "' order by ag.NomPrenoms"
                 itable = LoadDataTable(iStr)
@@ -131,7 +131,7 @@ Public Class usercAgents
 
     Sub SeachAgentActif(KeyWord As String)
         elpGlobale.Visibility = Visibility.Visible
-        Dim iStr As String = "select ag.NomPrenoms,ag.Sexe,ag.Fonction,ag.Contacts, sit.NomSite,sit.Localisation as Ville,cast(strftime('%Y','now')-strftime('%Y',ag.DateNaiss) as integer) as Age,date(ag.DateNaiss) as DateNaiss,date(ag.DateEntree) as DateEntree,cast((julianday('now')-julianday(ag.DateEntree))/30.4375 as integer) as [Ancienneté(mois)] "
+        Dim iStr As String = "select ag.NomPrenoms,ag.Sexe,ag.Fonction,ag.Contacts, sit.NomSite,sit.Localisation as Ville,cast(strftime('%Y','now')-strftime('%Y',ag.DateNaiss) as integer) as Age,date(ag.DateNaiss) as DateNaiss,date(ag.DateEntree) as DateEntree,cast((julianday('now')-julianday((select c.DebutContr from contratstbl c where c.NomPrenoms=ag.NumMatr and c.FinContr>=date() order by c.DebutContr desc limit 1)))/30.44 as integer) as [Ancienneté(mois)] "
         iStr += " from agents ag join affectation af on ag.NomPrenoms =af.AgentAffect join siteaffectation sit on sit.NomSite=af.SiteAffect "
         If dtpDebutSearch.SelectedDate.HasValue AndAlso dtpFinSearch.SelectedDate.HasValue Then
             iStr += " where (ag.DateEntree >='" & dtpDebutSearch.SelectedDate.Value.ToString("yyyy-MM-dd") & "') and ag.DateEntree <='" & dtpFinSearch.SelectedDate.Value.ToString("yyyy-MM-dd") & "' and af.FinAffect >=date() "
