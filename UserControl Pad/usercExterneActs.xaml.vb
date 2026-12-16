@@ -8,6 +8,7 @@ Public Enum SupplementView
     Rappel
     Compta
     Cnss
+    PersonnesPrevenir
 End Enum
 
 Public Class SupplementPreviewItem

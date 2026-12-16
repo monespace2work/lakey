@@ -286,6 +286,9 @@
     <Compile Include="UserControl Pad\Supplement\usercNCNSS.xaml.vb">
       <DependentUpon>usercNCNSS.xaml</DependentUpon>
     </Compile>
+    <Compile Include="UserControl Pad\Supplement\usercPersonnesPrevenir.xaml.vb">
+      <DependentUpon>usercPersonnesPrevenir.xaml</DependentUpon>
+    </Compile>
     <Compile Include="UserControl Pad\Supplement\usercRappel.xaml.vb">
       <DependentUpon>usercRappel.xaml</DependentUpon>
     </Compile>
@@ -475,6 +478,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="UserControl Pad\Supplement\usercNCNSS.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UserControl Pad\Supplement\usercPersonnesPrevenir.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

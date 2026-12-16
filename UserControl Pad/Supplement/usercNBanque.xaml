@@ -91,7 +91,15 @@
                                             <Button  x:Name="btnCancel" Content=" Annuler " Width="100" Margin="10" />
                                             <Button x:Name="btnValidNewData" Content="Valider" Width="100" Height="36" HorizontalContentAlignment="Center" Margin="10"  Background="{DynamicResource ThemeActionSuccessBrush}" Foreground="{DynamicResource ThemeActionSuccessTextBrush}"/>
                                         </StackPanel>
+                                        <Border BorderThickness="1" Background="#33C7C7C7" Margin="0,6,0,0">
+                                            <StackPanel Orientation="Horizontal" Margin="10,5,10,10">
+                                                <TextBlock Text=" NIF : "  MinWidth="50" Margin="3" VerticalAlignment="Center" Foreground="White"/>
+                                                <TextBox x:Name="tbxNIF" Width="200" Margin="3" FontSize="14" FontWeight="Bold" MinHeight="25" Height="30" />
+                                                <Button x:Name="btnValidNewNIF" Content="Valider" Width="80" Height="36" HorizontalContentAlignment="Center" Margin="10"  Background="{DynamicResource ThemeActionSuccessBrush}" Foreground="{DynamicResource ThemeActionSuccessTextBrush}" Visibility="Collapsed"/>
+                                                <Button  x:Name="btnCancelNif" Content=" Annuler " Width="80" Margin="10" />
+                                            </StackPanel>
 
+                                        </Border>
                                     </StackPanel>
                                 </StackPanel>
 

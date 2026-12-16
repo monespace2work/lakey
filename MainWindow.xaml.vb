@@ -446,7 +446,8 @@ Class MainWindow
             TypeOf cctrlCentral.Content Is usercAgentsEntree OrElse
             TypeOf cctrlCentral.Content Is usercAgentsHeureSupp OrElse
             TypeOf cctrlCentral.Content Is usercAgentsPlanning OrElse
-            TypeOf cctrlCentral.Content Is usercAgentsSortie
+            TypeOf cctrlCentral.Content Is usercAgentsSortie OrElse
+            TypeOf cctrlCentral.Content Is usercPersonnesPrevenir
 
         If keepHeaderVisible Then
             bdrColonneCentre.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
@@ -1295,24 +1296,28 @@ Class MainWindow
 
         btnCompta.Height = 40
         btnCnss.Height = 40
+        btnPersonnesPrevenir.Height = 40
         btnRappel.Height = 40
         btnMemo.Height = 40
         btnEvenement.Height = 40
 
         btnCompta.FontWeight = FontWeights.Normal
         btnCnss.FontWeight = FontWeights.Normal
+        btnPersonnesPrevenir.FontWeight = FontWeights.Normal
         btnRappel.FontWeight = FontWeights.Normal
         btnMemo.FontWeight = FontWeights.Normal
         btnEvenement.FontWeight = FontWeights.Normal
 
         btnCompta.ClearValue(Button.BackgroundProperty)
         btnCnss.ClearValue(Button.BackgroundProperty)
+        btnPersonnesPrevenir.ClearValue(Button.BackgroundProperty)
         btnRappel.ClearValue(Button.BackgroundProperty)
         btnMemo.ClearValue(Button.BackgroundProperty)
         btnEvenement.ClearValue(Button.BackgroundProperty)
 
         btnCompta.Foreground = Brushes.Black
         btnCnss.Foreground = Brushes.Black
+        btnPersonnesPrevenir.Foreground = Brushes.Black
         btnRappel.Foreground = Brushes.Black
         btnMemo.Foreground = Brushes.Black
         btnEvenement.Foreground = Brushes.Black
@@ -1606,7 +1611,7 @@ Class MainWindow
                             "Outils supplémentaires", MessageBoxButton.OK, MessageBoxImage.Error)
             Return
         End If
-        If (view = SupplementView.Compta OrElse view = SupplementView.Cnss) AndAlso
+        If (view = SupplementView.Compta OrElse view = SupplementView.Cnss OrElse view = SupplementView.PersonnesPrevenir) AndAlso
            Not CanAddDataSpecial Then
             MessageBox.Show("Vous n'avez pas les droits nécessaires pour consulter cette vue.",
                             "Accès refusé", MessageBoxButton.OK, MessageBoxImage.Warning)
@@ -1631,6 +1636,9 @@ Class MainWindow
                     Case SupplementView.Cnss
                         SelectSupplement(btnCnss)
                         cctrlCentral.Content = New usercNCNSS
+                    Case SupplementView.PersonnesPrevenir
+                        SelectSupplement(btnPersonnesPrevenir)
+                        cctrlCentral.Content = New usercPersonnesPrevenir
                 End Select
             End Sub)
     End Function
@@ -1641,6 +1649,10 @@ Class MainWindow
 
     Private Async Sub btnCnss_Click(sender As Object, e As RoutedEventArgs) Handles btnCnss.Click
         Await OpenSupplementView(SupplementView.Cnss)
+    End Sub
+
+    Private Async Sub btnPersonnesPrevenir_Click(sender As Object, e As RoutedEventArgs) Handles btnPersonnesPrevenir.Click
+        Await OpenSupplementView(SupplementView.PersonnesPrevenir)
     End Sub
 
     Private Async Sub btnRappel_Click(sender As Object, e As RoutedEventArgs) Handles btnRappel.Click
@@ -2386,6 +2398,7 @@ Class MainWindow
         mitSociete.Visibility = Visibility.Visible
         btnCompta.Visibility = Visibility.Visible
         btnCnss.Visibility = Visibility.Visible
+        btnPersonnesPrevenir.Visibility = Visibility.Visible
         btnAgents.Visibility = Visibility.Visible
         btnTraitement.Visibility = Visibility.Visible
         btnClient.Visibility = Visibility.Visible
@@ -2415,6 +2428,7 @@ Class MainWindow
         If Not CanAddDataSpecial Then
             btnCompta.Visibility = Visibility.Collapsed
             btnCnss.Visibility = Visibility.Collapsed
+            btnPersonnesPrevenir.Visibility = Visibility.Collapsed
         End If
         If UserLevel = 99 Then
             btnAgents.Visibility = Visibility.Collapsed

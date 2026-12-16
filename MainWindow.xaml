@@ -452,6 +452,7 @@
                         <Button  x:Name="btnEvenement" Content="Evénements" Style="{StaticResource btnSousStand}"/>
                         <Button  x:Name="btnCompta" Content="Compta" Style="{StaticResource btnSousStand}"/>
                         <Button  x:Name="btnCnss" Content="CNSS" Style="{StaticResource btnSousStand}"/>
+                        <Button  x:Name="btnPersonnesPrevenir" Content="Personnes à prévenir" Style="{StaticResource btnSousStand}"/>
 
                     </StackPanel>
                     <StackPanel x:Name="stpStructure">

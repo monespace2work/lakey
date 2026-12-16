@@ -4,6 +4,7 @@ Public Class usercNBanque
     Dim inputTimer As DispatcherTimer
     Dim iConnxStr As String
     Dim iCbxRIB As New ComboBox
+    Dim iCbxNif As New ComboBox
     Dim iFormLoaded As Boolean = False
     Dim iRIB As String = ""
     Private agentData As DataTable
@@ -27,9 +28,10 @@ Public Class usercNBanque
         tbxSite.Text = ""
         tbxContact.Text = ""
         tbxNumCompt.Text = ""
+        tbxNIF.Text = ""
     End Sub
     Sub Initilisation()
-        Dim istr As String = " select a.NomPrenoms,a.NumMatr , a.Banque, a.NumCompte, a.Contacts,a.Actif from agents a "
+        Dim istr As String = " select a.NomPrenoms,a.NumMatr , a.Banque, a.NumCompte, a.NumIdFiscal NIF, a.Contacts,a.Actif from agents a "
         istr += " order by a.Actif desc, a.NomPrenoms "
         'istr += " ORDER BY crt.DebutContr desc, ag.Nomprenoms "
         agentData = LoadDataTable(istr)
@@ -38,7 +40,10 @@ Public Class usercNBanque
         If Not FilmyCbx("select a.NomPrenoms from agents a order by a.Actif desc, a.NomPrenoms, a.NumMatr ", cbxAgent) Then cbxAgent.Items.Clear()
         If cbxBank.Items.Count > 0 Then cbxBank.Items.Insert(0, "")
         If Not fillRIB() Then iCbxRIB.Items.Clear()
+        If Not FilmyCbx("select a.NumIdFiscal from agents a where a.NumIdFiscal not null", iCbxNif) Then iCbxNif.Items.Clear()
+        tbxNIF.Text = ""
         btnValidNewData.Visibility = Visibility.Collapsed
+        btnValidNewNIF.Visibility = Visibility.Collapsed
         'MsgBox(iCbxRIB.Items.Item(0))
         'select a.Banque||a.NumCompte from agents a where a.Banque not like'' and a.NumCompte not like'' order by a.Banque 
     End Sub
@@ -115,13 +120,15 @@ Public Class usercNBanque
         If cbxAgent.SelectedIndex >= 0 Then
             If FilmyCbx($"select a.NumMatr from agents a where a.NomPrenoms ='{Apost(cbxAgent.SelectedItem)}' order by a.NumMatr ", cbxMatric) AndAlso cbxMatric.Items.Count >= 1 Then
                 cbxMatric.SelectedIndex = 0
+                'tbxNIF.Text = MyStatValStr($"select a.NumIdFiscal from agents a where a.NumMatr='{cbxMatric.SelectedItem}'")
+
             End If
         End If
     End Sub
 
     Private Sub cbxMatric_SelectionChanged(sender As Object, e As SelectionChangedEventArgs) Handles cbxMatric.SelectionChanged
         If cbxMatric.SelectedIndex >= 0 Then
-            Dim Istr As String = $"select a.Fonction, f.SiteAffect,a.Contacts,a.Banque,a.NumCompte from agents a join affectation f on a.NomPrenoms=f.AgentAffect where a.NumMatr ='{cbxMatric.SelectedItem}' order by f.FinAffect desc limit 1"
+            Dim Istr As String = $"select a.Fonction, f.SiteAffect,a.Contacts,a.Banque,a.NumCompte,a.NumIdFiscal  from agents a join affectation f on a.NomPrenoms=f.AgentAffect where a.NumMatr ='{cbxMatric.SelectedItem}' order by f.FinAffect desc limit 1"
             Try
                 Using iconxx As New Data.SQLite.SQLiteConnection("Data Source=C:\LkyRess\ManA.sqlite;Version=3;")
                     iconxx.Open()
@@ -129,13 +136,15 @@ Public Class usercNBanque
                         Dim iReader As Data.SQLite.SQLiteDataReader = icmdd.ExecuteReader
                         cbxBank.SelectedIndex = -1
                         tbxNumCompt.Text = ""
+                        tbxNIF.Text = ""
                         'iFormLoaded = False
                         While iReader.Read
                             If Not IsDBNull(iReader(0)) Then tbxFontion.Text = iReader(0)
                             If Not IsDBNull(iReader(1)) Then tbxSite.Text = iReader(1)
                             If Not IsDBNull(iReader(2)) Then tbxContact.Text = iReader(2)
                             If Not IsDBNull(iReader(3)) Then cbxBank.SelectedItem = iReader(3)
-                            If Not IsDBNull(iReader(4)) Then tbxNumCompt.Text = iReader(4)
+                            If Not IsDBNull(iReader(4)) Then tbxNumCompt.Text = iReader(5)
+                            If Not IsDBNull(iReader(5)) Then tbxNIF.Text = iReader(5)
                         End While
                     End Using
                 End Using
@@ -192,16 +201,18 @@ Public Class usercNBanque
             If Not IsNothing(rowView.Row.ItemArray(0).ToString) Then
                 cbxAgent.SelectedItem = rowView.Row.ItemArray(0).ToString
                 cbxMatric.SelectedItem = rowView.Row.ItemArray(1).ToString
-                'tbxFontion.Text = rowView.Row.ItemArray(2).ToString
+                tbxNIF.Text = rowView.Row.ItemArray(4).ToString
                 'tbxSite.Text = rowView.Row.ItemArray(3).ToString
                 'tbxContact.Text = rowView.Row.ItemArray(4).ToString
                 'cbxBank.SelectedItem = rowView.Row.ItemArray(5).ToString
                 'tbxNumCompt.Text = rowView.Row.ItemArray(6).ToString
                 'CasValidation = 1
                 btnValidNewData.Content = "MODIFIER"
+                btnValidNewNIF.Content = "MODIFIER"
             Else
                 'CasValidation = 0
                 btnValidNewData.Content = "AJOUTER"
+                btnValidNewNIF.Content = "AJOUTER"
             End If
         End If
 
@@ -259,4 +270,36 @@ Public Class usercNBanque
         End If
     End Sub
 
+    Private Sub btnValidNewNIF_Click(sender As Object, e As RoutedEventArgs) Handles btnValidNewNIF.Click
+        If MessageBox.Show("Modifier ce NIF ?", "MODIFICATION...", MessageBoxButton.YesNo, MessageBoxImage.Question) = MessageBoxResult.Yes Then
+            Dim iStr As String = ""
+            iStr = "update agents  set "
+            iStr &= $"NumIdFiscal='{Apost(tbxNIF.Text)}', OpTime='{Now.ToString("yyyy-MM-dd HH:mm:ss")}' where NumMatr='{Apost(cbxMatric.SelectedItem)}'"
+            If SaveNewData(iStr, iConnxStr) Then
+                Joper("Modif new Agent NIF de " & cbxAgent.SelectedItem, iConnxStr)
+                MsgBox("MODIFICATION réalisée avec succès")
+                Initilisation()
+                resetvalues()
+            Else
+                ShowTempMsg("Echec d'enregistrement " & iStr)
+            End If
+        End If
+
+    End Sub
+
+    Private Sub tbxNIF_TextChanged(sender As Object, e As TextChangedEventArgs) Handles tbxNIF.TextChanged
+        If tbxNIF.Text.Trim.Length >= 10 And Not iCbxNif.Items.Contains(tbxNIF.Text.Trim) And cbxAgent.SelectedIndex >= 0 Then
+            btnValidNewNIF.Visibility = Visibility.Visible
+        Else
+            btnValidNewNIF.Visibility = Visibility.Collapsed
+        End If
+    End Sub
+
+    Private Sub btnCancelNif_Click(sender As Object, e As RoutedEventArgs) Handles btnCancelNif.Click
+        If cbxMatric.SelectedIndex < 0 Then
+            tbxNIF.Text = ""
+        Else
+            tbxNIF.Text = MyStatValStr($"select a.NumIdFiscal from agents a where a.NumMatr='{cbxMatric.SelectedItem}'")
+        End If
+    End Sub
 End Class
