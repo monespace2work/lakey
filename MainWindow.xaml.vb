@@ -1865,33 +1865,25 @@ Class MainWindow
             End Sub)
     End Sub
 
-    Private Sub BtnAgentSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnAgentSearch.KeyDown
-        If e.Key = Key.Enter Then
-            BtnAgentSearch.SelectAll()
-            maj()
-            dgAgent.ItemsSource = LoadDataTable("SELECT a.AgentAffect,a.SiteAffect,ag.Contacts,ag.NumMatr from affectation a join agents ag on ag.NomPrenoms=a.AgentAffect where a.FinAffect>=date() and (a.AgentAffect like '%" & Apost(BtnAgentSearch.Text) & "%' or a.SiteAffect like '%" & Apost(BtnAgentSearch.Text) & "%' )order by a.SiteAffect, a.AgentAffect", LocalConnxStr).DefaultView
-            lblAgentSearch.Content = "Agents N=" & dgAgent.Items.Count
-        End If
+    Private Sub SubmitBtnAgentSearch() Handles BtnAgentSearch.SearchRequested
+        BtnAgentSearch.SelectAll()
+        maj()
+        dgAgent.ItemsSource = LoadDataTable("SELECT a.AgentAffect,a.SiteAffect,ag.Contacts,ag.NumMatr from affectation a join agents ag on ag.NomPrenoms=a.AgentAffect where a.FinAffect>=date() and (a.AgentAffect like '%" & Apost(BtnAgentSearch.Text) & "%' or a.SiteAffect like '%" & Apost(BtnAgentSearch.Text) & "%' )order by a.SiteAffect, a.AgentAffect", LocalConnxStr).DefaultView
+        lblAgentSearch.Content = "Agents N=" & dgAgent.Items.Count
     End Sub
 
-    Private Sub BtnContratSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnContratSearch.KeyDown
-        If e.Key = Key.Enter Then
-            BtnContratSearch.SelectAll()
-            maj()
-            dgContrat.ItemsSource = LoadDataTable("SELECT ag.NomPrenoms,date(c.DebutContr),date(c.FinContr),n.IdNature from contratstbl c join agents ag on ag.NumMatr=c.NomPrenoms join contratsnature n on n.NatureContr=c.NaturContr where c.FinContr>=date() and (ag.NomPrenoms like '%" & Apost(BtnContratSearch.Text) & "%' or n.IdNature like '%" & Apost(BtnContratSearch.Text) & "%' )order by ag.NomPrenoms,c.DebutContr desc", LocalConnxStr).DefaultView
-            lblContratSearch.Content = "Contrat N=" & dgContrat.Items.Count
-        End If
-
+    Private Sub SubmitBtnContratSearch() Handles BtnContratSearch.SearchRequested
+        BtnContratSearch.SelectAll()
+        maj()
+        dgContrat.ItemsSource = LoadDataTable("SELECT ag.NomPrenoms,date(c.DebutContr),date(c.FinContr),n.IdNature from contratstbl c join agents ag on ag.NumMatr=c.NomPrenoms join contratsnature n on n.NatureContr=c.NaturContr where c.FinContr>=date() and (ag.NomPrenoms like '%" & Apost(BtnContratSearch.Text) & "%' or n.IdNature like '%" & Apost(BtnContratSearch.Text) & "%' )order by ag.NomPrenoms,c.DebutContr desc", LocalConnxStr).DefaultView
+        lblContratSearch.Content = "Contrat N=" & dgContrat.Items.Count
     End Sub
 
-    Private Sub BtnPlanningSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnPlanningSearch.KeyDown
-        If e.Key = Key.Enter Then
-            BtnPlanningSearch.SelectAll()
-            maj()
-            dgPlanning.ItemsSource = LoadDataTable("SELECT p.Agent, po.Designation from planposte p join postes po on p.Poste=po.Code where p.DatePlan=date() and (p.Agent like '%" & Apost(BtnPlanningSearch.Text) & "%' or po.Designation like '%" & Apost(BtnPlanningSearch.Text) & "%' ) order by p.Agent,po.Designation", LocalConnxStr).DefaultView
-            lblPlanningSearch.Content = "En poste N=" & dgPlanning.Items.Count
-        End If
-
+    Private Sub SubmitBtnPlanningSearch() Handles BtnPlanningSearch.SearchRequested
+        BtnPlanningSearch.SelectAll()
+        maj()
+        dgPlanning.ItemsSource = LoadDataTable("SELECT p.Agent, po.Designation from planposte p join postes po on p.Poste=po.Code where p.DatePlan=date() and (p.Agent like '%" & Apost(BtnPlanningSearch.Text) & "%' or po.Designation like '%" & Apost(BtnPlanningSearch.Text) & "%' ) order by p.Agent,po.Designation", LocalConnxStr).DefaultView
+        lblPlanningSearch.Content = "En poste N=" & dgPlanning.Items.Count
     End Sub
 
     Private Sub cmiResume_Click(sender As Object, e As RoutedEventArgs) Handles cmiResume.Click

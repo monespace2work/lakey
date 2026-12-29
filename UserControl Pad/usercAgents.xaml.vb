@@ -78,9 +78,10 @@ Public Class usercAgents
         elpGlobale.Visibility = Visibility.Collapsed
     End Sub
 
-    Private Sub BtnAgentAbsenceSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnAgentSearch.KeyDown
-        If e.Key = Key.Enter And iFormLoaded Then SeachAgentActif(BtnAgentSearch.Text)
-
+    Private Sub SubmitBtnAgentSearch() Handles BtnAgentSearch.SearchRequested
+        If Not iFormLoaded Then Return
+        inputTimerAgent.Stop()
+        SeachAgentActif(BtnAgentSearch.Text)
     End Sub
 
     Private Sub dtpDebutSearch_SelectedDateChanged(sender As Object, e As SelectionChangedEventArgs) Handles dtpDebutSearch.SelectedDateChanged, dtpFinSearch.SelectedDateChanged

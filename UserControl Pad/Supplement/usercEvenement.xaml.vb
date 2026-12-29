@@ -11,15 +11,15 @@ Public Class usercEvenement
         ApplyActifFilter()
     End Sub
 
-    Private Sub ApplyActifFilter()
+    Private Sub ApplyActifFilter() Handles BtnAgentListeSearch.SearchRequested
         If eventData Is Nothing Then Return
 
-        eventData.DefaultView.RowFilter = BuildStatusRowFilter(
+        FilterSearchRows(eventData.DefaultView, BtnAgentListeSearch.Text, BuildStatusRowFilter(
             "ResolEvt",
             ckbxShowActive.IsChecked.GetValueOrDefault(),
             ckbxShowInactive.IsChecked.GetValueOrDefault(),
             activeValue:=0,
-            inactiveValue:=1)
+            inactiveValue:=1))
         Dim pendingCount As Integer = If(
             ckbxShowActive.IsChecked.GetValueOrDefault(),
             eventData.Select("ResolEvt = 0").Length,

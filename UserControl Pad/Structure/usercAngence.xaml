@@ -19,7 +19,7 @@
                     <ColumnDefinition MaxWidth="200"/>
                 </Grid.ColumnDefinitions>
                 <Label Content="STRUCTURE" Foreground="{DynamicResource ThemeSectionHeaderTextBrush}" HorizontalContentAlignment="Center" FontSize="20" Grid.Column="1"/>
-                <TextBox x:Name="BtnClientSiteSearch" Width="150" Height="36" Style="{StaticResource SearchButtonRounded}" Grid.Column="2"/>
+                <local:SearchBox x:Name="BtnClientSiteSearch" Width="150" Height="36" Style="{StaticResource SearchButtonRounded}" Grid.Column="2"/>
 
             </Grid>
         </Border>

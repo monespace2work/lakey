@@ -7,4 +7,8 @@
         tblNbAgence.Text = "Nombre d'agences actives: " & agencyData.Select("Actif = 1").Length & " | Nombre d'agences fermées: " & agencyData.Select("Actif = 0").Length
         grdAddNewAgence.Visibility = Visibility.Collapsed
     End Sub
+
+    Private Sub SubmitSearch() Handles BtnClientSiteSearch.SearchRequested
+        FilterSearchRows(TryCast(DgAgency.ItemsSource, System.Data.DataView), BtnClientSiteSearch.Text)
+    End Sub
 End Class

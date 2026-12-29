@@ -31,7 +31,7 @@
                     <CheckBox x:Name="ckbxShowActive" Content="Actif" IsChecked="True" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="8,0"/>
                     <CheckBox x:Name="ckbxShowInactive" Content="Inactif" IsChecked="False" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="8,0"/>
                 </StackPanel>                    
-                <TextBox x:Name="BtnAgentListeSearch" Width="150" Height="36" Style="{StaticResource SearchButtonRounded}" Grid.Column="2"/>
+                <local:SearchBox x:Name="BtnAgentListeSearch" Width="150" Height="36" Style="{StaticResource SearchButtonRounded}" Grid.Column="2"/>
 
             </Grid>
         </Border>

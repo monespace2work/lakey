@@ -1142,12 +1142,10 @@ Public Class usercAgentsEntree
         End If
     End Sub
 
-    Private Sub BtnAgentListeSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnAgentListeSearch.KeyDown
-        If e.Key = Key.Enter Then
-            elpStatus.Visibility = Visibility.Visible
-            inputTimer.Stop()
-            SearchAgent(BtnAgentListeSearch.Text)
-        End If
+    Private Sub SubmitBtnAgentListeSearch() Handles BtnAgentListeSearch.SearchRequested
+        elpStatus.Visibility = Visibility.Visible
+        inputTimer.Stop()
+        SearchAgent(BtnAgentListeSearch.Text)
     End Sub
 
     Private Sub dtpDebutSearch_SelectedDateChanged(sender As Object, e As SelectionChangedEventArgs) Handles dtpDebutSearch.SelectedDateChanged, dtpFinSearch.SelectedDateChanged

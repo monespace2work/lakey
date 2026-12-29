@@ -29,13 +29,13 @@ Public Class usercRappel
         AfficheProfilUser()
     End Sub
 
-    Private Sub ApplyActifFilter()
+    Private Sub ApplyActifFilter() Handles BtnAgentListeSearch.SearchRequested
         If rappelData Is Nothing Then Return
 
-        rappelData.DefaultView.RowFilter = BuildStatusRowFilter(
+        FilterSearchRows(rappelData.DefaultView, BtnAgentListeSearch.Text, BuildStatusRowFilter(
             "Actif",
             ckbxShowActive.IsChecked.GetValueOrDefault(),
-            ckbxShowInactive.IsChecked.GetValueOrDefault())
+            ckbxShowInactive.IsChecked.GetValueOrDefault()))
         tblNbRappels.Text = "Nombre de rappels affichés : " & rappelData.DefaultView.Count
     End Sub
 

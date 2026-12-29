@@ -80,7 +80,7 @@
                             <DatePicker  x:Name="dtpFinSearch" FontSize="12" VerticalAlignment="Center" Text=""  Width="100" />
                         </StackPanel>
                     </StackPanel>
-                    <TextBox x:Name="BtnAgentListeSearch" Width="150" Height="36" Style="{StaticResource SearchButtonRounded}" />
+                    <local:SearchBox x:Name="BtnAgentListeSearch" Width="150" Height="36" Style="{StaticResource SearchButtonRounded}" />
                     <Button x:Name="btnExportExcel" MinWidth="30" MinHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="White" >
                         <Button.Background>
                             <ImageBrush ImageSource="Logo_excel.png" Stretch="Uniform"/>

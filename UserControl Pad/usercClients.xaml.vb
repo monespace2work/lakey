@@ -28,12 +28,10 @@ Public Class usercClients
 
     End Sub
 
-    Private Sub BtnClientSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnClientSearch.KeyDown
-        If e.Key = Key.Enter Then
-            'MsgBox(ClientDTable.Rows.Count)
-            DgClients.ItemsSource = ClientSearchAffiche(BtnClientSearch.Text).DefaultView
-            DgClientsInactifs.ItemsSource = ClientInactifSearchTable(BtnClientSearch.Text).DefaultView
-        End If
+    Private Sub SubmitBtnClientSearch() Handles BtnClientSearch.SearchRequested
+        'MsgBox(ClientDTable.Rows.Count)
+        DgClients.ItemsSource = ClientSearchAffiche(BtnClientSearch.Text).DefaultView
+        DgClientsInactifs.ItemsSource = ClientInactifSearchTable(BtnClientSearch.Text).DefaultView
     End Sub
 
     Private Sub btnExportExcelClientActif_Click(sender As Object, e As RoutedEventArgs) Handles btnExportExcelClientActif.Click

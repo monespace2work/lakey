@@ -504,7 +504,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <Label x:Name="lblAgentSearch" Content="Agents" FontSize="12" FontWeight="Bold" Margin="1,0,0,2" Padding="4,1" Background="{DynamicResource ThemeSearchTitleBrush}" Foreground="{DynamicResource ThemeSearchLabelBrush}"/>
-                                <TextBox x:Name="BtnAgentSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
+                                <local:SearchBox x:Name="BtnAgentSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
                             </StackPanel>
                             <DataGrid x:Name="dgAgent" Grid.Column="1" AutoGenerateColumns="True" Background="{DynamicResource ThemeCardBrush}" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}">
                                 <DataGrid.ContextMenu>
@@ -528,7 +528,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <Label x:Name="lblContratSearch"  Content="Contrats" FontSize="12" FontWeight="Bold" Margin="1,0,0,2" Padding="4,1" Background="{DynamicResource ThemeSearchTitleBrush}" Foreground="{DynamicResource ThemeSearchLabelBrush}"/>
-                                <TextBox x:Name="BtnContratSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
+                                <local:SearchBox x:Name="BtnContratSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
                             </StackPanel>
                             <DataGrid  x:Name="dgContrat" Grid.Column="1" AutoGenerateColumns="True" Background="{DynamicResource ThemeCardBrush}" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}">
                                 <DataGrid.ContextMenu>
@@ -549,7 +549,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <Label x:Name="lblPlanningSearch" Content="En poste" FontSize="12" FontWeight="Bold" Margin="1,0,0,2" Padding="4,1" Foreground="{DynamicResource ThemeSearchLabelBrush}" Background="{DynamicResource ThemeSearchTitleBrush}"/>
-                                <TextBox x:Name="BtnPlanningSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
+                                <local:SearchBox x:Name="BtnPlanningSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
                             </StackPanel>
                             <DataGrid  x:Name="dgPlanning" Grid.Column="1" AutoGenerateColumns="True" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}" Background="{DynamicResource ThemeCardBrush}">
                                 <DataGrid.ContextMenu>

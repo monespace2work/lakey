@@ -823,11 +823,9 @@ Public Class usercClientsPoste
         inputTimer.Start()
     End Sub
 
-    Private Sub BtnDataSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnDataSearch.KeyDown
-        If e.Key = Key.Enter Then
-            inputTimer.Stop()
-            SearchData(BtnDataSearch.Text)
-        End If
+    Private Sub SubmitBtnDataSearch() Handles BtnDataSearch.SearchRequested
+        inputTimer.Stop()
+        SearchData(BtnDataSearch.Text)
     End Sub
 
     Private Sub btnExportExcel_Click(sender As Object, e As RoutedEventArgs) Handles btnExportExcel.Click

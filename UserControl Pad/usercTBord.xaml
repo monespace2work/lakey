@@ -8,6 +8,28 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
+        <Style x:Key="DashboardTable" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Setter Property="RowHeight" Value="31"/>
+            <Setter Property="ColumnHeaderHeight" Value="34"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+        </Style>
+        <Style x:Key="DashboardCount" TargetType="Label">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeHeadingBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Label">
+                        <Border CornerRadius="12" Background="{DynamicResource ThemeAccentSoftBrush}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="DashboardChartTooltipStyle" TargetType="{x:Type lvc:DefaultTooltip}">
             <Setter Property="Background" Value="{DynamicResource ThemeNavyBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeInkBrush}"/>
@@ -47,7 +69,7 @@
                                 <Image MaxWidth="40" Source="/Lakey;component/home_1107821.png" Stretch="Uniform" Margin="3"/>
                             </Border>
                             <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Center">
-                                <Label Content="TABLEAU DE BORD" Foreground="{DynamicResource ThemeDashboardTitleTextBrush}" HorizontalContentAlignment="Center" FontSize="20" FontWeight="Bold" Background="{x:Null}"/>
+                                <Label Content="Tableau de bord" Foreground="{DynamicResource ThemeDashboardTitleTextBrush}" HorizontalContentAlignment="Center" FontSize="20" FontWeight="SemiBold" Background="{x:Null}"/>
                                 <Ellipse x:Name="elpGlobale" Height="20" Width="20" Fill="Red" Stroke="White" StrokeThickness="2" Visibility="Visible"/>
                             </StackPanel>
 
@@ -64,36 +86,14 @@
                 </Grid>
 
                 <!--Button x:Name="btnRefresh" Content="ACTUALISER" Background="#FFB6FFC0" Width="100"/-->
-                <Grid Grid.Row="1">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*" MinHeight="0"/>
-                        <RowDefinition Height="*" MinHeight="0"/>
-                    </Grid.RowDefinitions>
-                    <Expander x:Name="expGraphiques" Grid.Row="0" IsExpanded="False" HorizontalContentAlignment="Stretch" Background="#FF001D81">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="6" SizeChanged="Dashboard_SizeChanged">
+                    <Expander x:Name="expGraphiques" IsExpanded="False" HorizontalContentAlignment="Stretch" Background="{DynamicResource ThemeAccentSoftBrush}" Margin="5" Padding="6">
                         <Expander.Header>
-                            <TextBlock Text="Graphiques"
-                                       Foreground="{DynamicResource ThemeHeadingBrush}"
-                                       FontWeight="Bold">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsExpanded, RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="False">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                            <TextBlock Text="Graphiques" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ThemeHeadingBrush}"/>
                         </Expander.Header>
                     <Border Grid.Row="1" Background="{DynamicResource ThemeContentSurfaceBrush}" Padding="5">
-                        <Grid Name="grdHaut" >
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3*"/>
-                                <ColumnDefinition Width="4*"/>
-                                <ColumnDefinition Width="2*"/>
-                            </Grid.ColumnDefinitions>
+                        <UniformGrid Name="grdHaut" Columns="3">
                             <Border Background="{DynamicResource ThemeContentCardBrush}" Grid.Column="0" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="5">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel Margin="5" Background="{DynamicResource ThemeContentCardBrush}" >
@@ -112,7 +112,7 @@
                                                 <lvc:Axis Title="Mois" Labels="{Binding MoisLabels}" FontSize="11" Foreground="{DynamicResource ThemeChartsForegroundBrush}" />
                                             </lvc:CartesianChart.AxisX>
                                             <lvc:CartesianChart.AxisY >
-                                                <lvc:Axis Title="Nombre" MinValue="120" MaxValue="150" FontSize="11" Foreground="{DynamicResource ThemeChartsForegroundBrush}">
+                                                <lvc:Axis Title="Nombre" FontSize="11" Foreground="{DynamicResource ThemeChartsForegroundBrush}">
 
                                                 </lvc:Axis>
                                             </lvc:CartesianChart.AxisY>
@@ -133,7 +133,7 @@
                                                         <lvc:Axis Title="Âge" Labels="{Binding AgesLabels}" FontSize="11" Foreground="{DynamicResource ThemeChartsForegroundBrush}" />
                                                 </lvc:CartesianChart.AxisX>
                                                 <lvc:CartesianChart.AxisY >
-                                                    <lvc:Axis Title="Nombre" MinValue="15" MaxValue="70" FontSize="11" Foreground="{DynamicResource ThemeChartsForegroundBrush}">
+                                                    <lvc:Axis Title="Nombre" MinValue="0" FontSize="11" Foreground="{DynamicResource ThemeChartsForegroundBrush}">
 
                                                     </lvc:Axis>
                                                 </lvc:CartesianChart.AxisY>
@@ -149,11 +149,7 @@
                             <Border Background="{DynamicResource ThemeContentCardBrush}" Grid.Column="1" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="5" ScrollViewer.VerticalScrollBarVisibility="Auto"  >
                                 <StackPanel Margin="5,10,5,5">
                                     <TextBlock Text="Informations clients" Foreground="{DynamicResource ThemeHeadingBrush}" FontSize="18" FontWeight="Bold"/>
-                                    <Grid Margin="0,5,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" MinWidth="165"/>
-                                            <ColumnDefinition Width="1.25*" MinWidth="205"/>
-                                        </Grid.ColumnDefinitions>
+                                    <UniformGrid x:Name="clientCharts" Columns="2" Margin="0,5,0,0">
                                         <StackPanel Grid.Column="0" Margin="0,0,5,0">
                                             <lvc:PieChart Name="PiechartClientType" Margin="5" MinWidth="160" MinHeight="175" Background="#FF0B1630" Foreground="{DynamicResource ThemeChartsForegroundBrush}">
                                                 <lvc:PieChart.DataTooltip>
@@ -190,7 +186,7 @@
                                                     </Expander>
                                                 </StackPanel>
                                         </Expander>
-                                    </Grid>
+                                    </UniformGrid>
                                 </StackPanel>
                             </Border>
                             <Border x:Name="brdT11" Background="{DynamicResource ThemeContentCardBrush}" Grid.Column="2" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="5">
@@ -200,7 +196,7 @@
                                         <RowDefinition />
                                     </Grid.RowDefinitions>
                                     <Border Grid.Row="0" VerticalAlignment="Bottom" Margin="0,5,0,8">
-                                        <TextBlock Text="Type de clients" HorizontalAlignment="Center" Foreground="{DynamicResource ThemeHeadingBrush}" FontWeight="Bold"/>
+                                        <TextBlock Text="Sites par type" HorizontalAlignment="Center" Foreground="{DynamicResource ThemeHeadingBrush}" FontWeight="Bold"/>
                                     </Border>
                                     <StackPanel Background="{DynamicResource ThemeContentCardBrush}" Grid.Row="1" VerticalAlignment="Top">
                                         <lvc:CartesianChart Grid.Row="1" Name="chartClientType" Margin="5" Height="200" MinWidth="190" Background="#FF0B1630" Foreground="{DynamicResource ThemeChartsForegroundBrush}">
@@ -228,39 +224,26 @@
 
                                 </Grid>
                             </Border>
-                        </Grid>
+                        </UniformGrid>
                     </Border>
                     </Expander>
-                    <Border Background="{DynamicResource ThemeContentSurfaceBrush}" Grid.Row="1" Padding="5">
-                        <Grid Name="grdMilieu">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                    <UniformGrid Name="grdMilieu" Columns="2">
 
-                            <Border Background="{DynamicResource ThemeContentCardBrush}" Grid.Column="0" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8">
+                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="5" Height="290">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <Grid Grid.Row="0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="10*"/>
-                                            <ColumnDefinition Width="3*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Orientation="Horizontal"  Grid.Column="0" >
-                                            <TextBlock Text="Employés / agents actifs" Foreground="{DynamicResource ThemeHeadingBrush}" FontSize="18" FontWeight="Bold" Margin="10,0,0,0"/>
-                                            <Label x:Name="lblNbAgentActif" Margin="10,0,0,0" Content="0" Foreground="{DynamicResource ThemeHeadingBrush}"/>
+                                    <WrapPanel Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,3,12,3">
+                                            <TextBlock Text="Agents actifs" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource ThemeHeadingBrush}"/>
+                                            <Label Style="{StaticResource DashboardCount}" x:Name="lblNbAgentActif" Margin="10,0,0,0" Content="0" Foreground="{DynamicResource ThemeHeadingBrush}"/>
                                         </StackPanel>
-                                        <Border Grid.Column="1" >
-                                            <TextBox x:Name="BtnAgentActifSearch" Width="100" Height="36" Style="{StaticResource SearchButtonRounded}" Grid.Column="2" />
-                                        </Border>
+                                        <local:SearchBox x:Name="BtnAgentActifSearch" Width="164" Margin="8,2,0,2" Height="36" Style="{StaticResource SearchButtonRounded}" ToolTip="Rechercher dans la liste" />
+                                    </WrapPanel>
 
-
-                                    </Grid>
-
-                                    <DataGrid x:Name="dgAgentActifs" Grid.Row="1"
+                                    <DataGrid Style="{StaticResource DashboardTable}" x:Name="dgAgentActifs" Grid.Row="1"
                                               AutoGenerateColumns="False"
                                               VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Auto"
@@ -288,28 +271,20 @@
 
                                 </Grid>
                             </Border>
-                            <Border Background="{DynamicResource ThemeContentCardBrush}" Grid.Column="1" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8" Margin="5,0,0,0">
+                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="5" Height="290">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <Grid Grid.Row="0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="10*"/>
-                                            <ColumnDefinition Width="3*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Orientation="Horizontal"  Grid.Column="0" >
-                                            <TextBlock Text="Sites actifs" Foreground="{DynamicResource ThemeHeadingBrush}" FontSize="18" FontWeight="Bold" Margin="10,0,0,0"/>
-                                            <Label x:Name="lblNbClentActif" Margin="10,0,0,0" Content="0" Foreground="{DynamicResource ThemeHeadingBrush}"/>
+                                    <WrapPanel Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,3,12,3">
+                                            <TextBlock Text="Sites actifs" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource ThemeHeadingBrush}"/>
+                                            <Label Style="{StaticResource DashboardCount}" x:Name="lblNbClentActif" Margin="10,0,0,0" Content="0" Foreground="{DynamicResource ThemeHeadingBrush}"/>
                                         </StackPanel>
-                                        <StackPanel Orientation="Horizontal"  Grid.Column="1" >
-                                            <TextBox x:Name="BtnClientActifSearch" Width="100" Height="36" Style="{StaticResource SearchButtonRounded}" Grid.Column="2" />
-                                        </StackPanel>
-
-
-                                    </Grid>
-                                    <DataGrid x:Name="dgClientActifs" Grid.Row="1" AutoGenerateColumns="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="{DynamicResource ThemeCardBrush}" Foreground="{DynamicResource ThemeInkBrush}">
+                                        <local:SearchBox x:Name="BtnClientActifSearch" Width="164" Margin="8,2,0,2" Height="36" Style="{StaticResource SearchButtonRounded}" ToolTip="Rechercher dans la liste" />
+                                    </WrapPanel>
+                                    <DataGrid Style="{StaticResource DashboardTable}" x:Name="dgClientActifs" Grid.Row="1" AutoGenerateColumns="True" AutoGeneratingColumn="DashboardGrid_AutoGeneratingColumn" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="{DynamicResource ThemeCardBrush}" Foreground="{DynamicResource ThemeInkBrush}">
                                             <DataGrid.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Résumé" Name="cmiResumeClient"/>
@@ -323,27 +298,19 @@
                                 </Grid>
                             </Border>
 
-                        </Grid>
-                    </Border>
-                    <Border Background="{DynamicResource ThemeContentSurfaceBrush}" Grid.Row="2" Padding="5">
-                        <Grid Name="grdBas">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="2" Padding="5" Grid.Column="0">
+                        </UniformGrid>
+                    <UniformGrid Name="grdBas" Columns="2">
+                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="5" Height="244">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Background="{DynamicResource ThemeAccentSoftBrush}">
-                                        <TextBlock Text="Contrats arrivant à échéance" Foreground="{DynamicResource ThemeHeadingBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
-                                        <Label x:Name="lblNbContratEcheance" Margin="10,0,0,0" Content="0" />
-                                    </StackPanel>
-                                    <DataGrid x:Name="dgContratEcheant" Grid.Row="1" AutoGenerateColumns="True" AutoGeneratingColumn="DashboardAgentGrid_AutoGeneratingColumn" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                    <WrapPanel Grid.Row="0" MinHeight="32" Margin="0,0,0,8">
+                                        <TextBlock Text="Contrats à échéance" Foreground="{DynamicResource ThemeHeadingBrush}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Label Style="{StaticResource DashboardCount}" x:Name="lblNbContratEcheance" Margin="10,0,0,0" Content="0" />
+                                    </WrapPanel>
+                                    <DataGrid Style="{StaticResource DashboardTable}" x:Name="dgContratEcheant" Grid.Row="1" AutoGenerateColumns="True" AutoGeneratingColumn="DashboardGrid_AutoGeneratingColumn" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
                                             <DataGrid.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Modifier" x:Name="cmiModifContratEcheant" Click="cmiModifContratEcheant_Click"/>
@@ -356,17 +323,17 @@
                                     </DataGrid>
                                 </Grid>
                             </Border>
-                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="2" Padding="5" Grid.Column="1">
+                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="5" Height="244">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Background="{DynamicResource ThemeAccentSoftBrush}">
-                                        <TextBlock Text="Nouveaux contrats / conventions" Foreground="{DynamicResource ThemeHeadingBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
-                                        <Label x:Name="lblNbContratNouveau" Margin="10,0,0,0" Content="0"/>
-                                    </StackPanel>
-                                    <DataGrid x:Name="dgNewAgent" Grid.Row="1" AutoGenerateColumns="True" AutoGeneratingColumn="DashboardAgentGrid_AutoGeneratingColumn" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                    <WrapPanel Grid.Row="0" MinHeight="32" Margin="0,0,0,8">
+                                        <TextBlock Text="Nouveaux contrats et conventions" Foreground="{DynamicResource ThemeHeadingBrush}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Label Style="{StaticResource DashboardCount}" x:Name="lblNbContratNouveau" Margin="10,0,0,0" Content="0"/>
+                                    </WrapPanel>
+                                    <DataGrid Style="{StaticResource DashboardTable}" x:Name="dgNewAgent" Grid.Row="1" AutoGenerateColumns="True" AutoGeneratingColumn="DashboardGrid_AutoGeneratingColumn" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
                                             <DataGrid.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Modifier" x:Name="cmiModifNewAgent" Click="cmiModifNewAgent_Click"/>
@@ -379,14 +346,14 @@
                                     </DataGrid>
                                 </Grid>
                             </Border>
-                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="2" Padding="5" Grid.Column="2">
+                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="5" Height="244">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="Top 10 - grands clients" Foreground="{DynamicResource ThemeHeadingBrush}" FontWeight="Bold" Background="{DynamicResource ThemeAccentSoftBrush}"/>
-                                    <DataGrid x:Name="dgGrandClients" Grid.Row="1" AutoGenerateColumns="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" PreviewMouseRightButtonDown="DashboardClientGrid_PreviewMouseRightButtonDown">
+                                    <TextBlock Grid.Row="0" Text="10 principaux clients" Foreground="{DynamicResource ThemeHeadingBrush}" FontSize="15" FontWeight="SemiBold" MinHeight="32" Padding="0,5" Margin="0,0,0,8"/>
+                                    <DataGrid Style="{StaticResource DashboardTable}" x:Name="dgGrandClients" Grid.Row="1" AutoGenerateColumns="True" AutoGeneratingColumn="DashboardGrid_AutoGeneratingColumn" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" PreviewMouseRightButtonDown="DashboardClientGrid_PreviewMouseRightButtonDown">
                                             <DataGrid.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Modifier" x:Name="cmiModifGrandClient" Click="cmiModifClient_Click"/>
@@ -399,14 +366,14 @@
                                     </DataGrid>
                                 </Grid>
                             </Border>
-                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="2" Padding="5" Grid.Column="3">
+                            <Border Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="5" Height="244">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="Top 20 - anciens clients" Foreground="{DynamicResource ThemeHeadingBrush}" FontWeight="Bold" Background="{DynamicResource ThemeAccentSoftBrush}"/>
-                                    <DataGrid x:Name="dgAnciensClients" Grid.Row="1" AutoGenerateColumns="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" PreviewMouseRightButtonDown="DashboardClientGrid_PreviewMouseRightButtonDown">
+                                    <TextBlock Grid.Row="0" Text="20 clients les plus anciens" Foreground="{DynamicResource ThemeHeadingBrush}" FontSize="15" FontWeight="SemiBold" MinHeight="32" Padding="0,5" Margin="0,0,0,8"/>
+                                    <DataGrid Style="{StaticResource DashboardTable}" x:Name="dgAnciensClients" Grid.Row="1" AutoGenerateColumns="True" AutoGeneratingColumn="DashboardGrid_AutoGeneratingColumn" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" PreviewMouseRightButtonDown="DashboardClientGrid_PreviewMouseRightButtonDown">
                                             <DataGrid.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Modifier" x:Name="cmiModifAncienClient" Click="cmiModifClient_Click"/>
@@ -420,9 +387,9 @@
                                 </Grid>
                             </Border>
 
-                        </Grid>
-                    </Border>
-                </Grid>
+                        </UniformGrid>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
         </Border>
 

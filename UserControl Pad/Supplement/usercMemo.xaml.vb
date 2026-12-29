@@ -24,13 +24,13 @@ Public Class usercMemo
         ActivValidBtn()
     End Sub
 
-    Private Sub ApplyActifFilter()
+    Private Sub ApplyActifFilter() Handles BtnAgentListeSearch.SearchRequested
         If memoData Is Nothing Then Return
 
-        memoData.DefaultView.RowFilter = BuildStatusRowFilter(
+        FilterSearchRows(memoData.DefaultView, BtnAgentListeSearch.Text, BuildStatusRowFilter(
             "Actif",
             ckbxShowActive.IsChecked.GetValueOrDefault(),
-            ckbxShowInactive.IsChecked.GetValueOrDefault())
+            ckbxShowInactive.IsChecked.GetValueOrDefault()))
         tblNbMemo.Text = "Nombre de mémos affichés : " & memoData.DefaultView.Count
     End Sub
 

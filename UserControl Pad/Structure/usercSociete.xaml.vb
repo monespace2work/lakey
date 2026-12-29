@@ -135,4 +135,19 @@
             SocieteLogoPath = dlg.FileName ' Appliquer comme arrière-plan
         End If
     End Sub
+
+    Private Sub FindCompanyValue() Handles BtnClientSiteSearch.SearchRequested
+        Dim term = BtnClientSiteSearch.Text.Trim()
+        If term.Length = 0 Then Return
+        For Each field In {tbxSteNom, tbxSteSigle, tbxSteAdress, tbxSteVille, tbxStePays, tbxSteTelephone,
+                           tbxSteBP, tbxSteNif, tbxSteRccm, tbxSteCnss, tbxSteMail, tbxSteWeb}
+            Dim position = field.Text.IndexOf(term, StringComparison.CurrentCultureIgnoreCase)
+            If position < 0 Then Continue For
+            field.Focus()
+            field.Select(position, term.Length)
+            field.BringIntoView()
+            Return
+        Next
+        MessageBox.Show("Aucune valeur trouvée dans la fiche société.")
+    End Sub
 End Class

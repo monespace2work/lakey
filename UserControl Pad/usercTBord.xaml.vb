@@ -462,10 +462,48 @@ Public Class usercTBord
         MainWindow.SelectContextMenuRow(dgNewAgent, e)
     End Sub
 
-    Private Sub DashboardAgentGrid_AutoGeneratingColumn(sender As Object, e As DataGridAutoGeneratingColumnEventArgs)
-        If e.PropertyName = "IdContr" OrElse e.PropertyName = "NumMatr" Then
-            e.Column.Visibility = Visibility.Collapsed
-        End If
+    Private Sub Dashboard_SizeChanged(sender As Object, e As SizeChangedEventArgs)
+        If Not e.WidthChanged Then Return
+        Dim available = e.NewSize.Width
+        clientCharts.Columns = If(available < 500 OrElse (available >= 1260 AndAlso available < 1500), 1, 2)
+        grdHaut.Columns = If(available >= 1260, 3, 1)
+        grdMilieu.Columns = If(available >= 1080, 2, 1)
+        grdBas.Columns = If(available >= 1680, 4, If(available >= 800, 2, 1))
+    End Sub
+
+    Private Sub DashboardGrid_AutoGeneratingColumn(sender As Object, e As DataGridAutoGeneratingColumnEventArgs)
+        Select Case e.PropertyName
+            Case "IdContr", "NumMatr"
+                e.Cancel = True
+                Return
+            Case "NomPrenoms"
+                e.Column.Header = "Nom et prénoms"
+            Case "NomClient"
+                e.Column.Header = "Client"
+            Case "NomSite"
+                e.Column.Header = "Site"
+            Case "RespSite"
+                e.Column.Header = "Responsable"
+            Case "TypeSite"
+                e.Column.Header = "Type de site"
+            Case "FinContr"
+                e.Column.Header = "Échéance"
+            Case "DebutContr", "Debut"
+                e.Column.Header = "Début"
+            Case "PrixUnit"
+                e.Column.Header = "Prix unitaire"
+            Case "NbAgent"
+                e.Column.Header = "Agents"
+        End Select
+
+        Select Case e.PropertyName
+            Case "NomPrenoms", "Client", "NomClient", "NomSite", "RespSite"
+                e.Column.MinWidth = 145
+                e.Column.Width = New DataGridLength(2, DataGridLengthUnitType.Star)
+            Case Else
+                e.Column.MinWidth = 90
+                e.Column.Width = New DataGridLength(1, DataGridLengthUnitType.Star)
+        End Select
     End Sub
 
     Private Sub cmiModifContratEcheant_Click(sender As Object, e As RoutedEventArgs)
@@ -865,4 +903,14 @@ Public Class usercTBord
     End Sub
 
 
+
+    Private Sub SubmitAgentSearch() Handles BtnAgentActifSearch.SearchRequested
+        inputTimerAgent.Stop()
+        SeachAgentActif(BtnAgentActifSearch.Text)
+    End Sub
+
+    Private Sub SubmitClientSearch() Handles BtnClientActifSearch.SearchRequested
+        inputTimerClent.Stop()
+        SeachClientActif(BtnClientActifSearch.Text)
+    End Sub
 End Class

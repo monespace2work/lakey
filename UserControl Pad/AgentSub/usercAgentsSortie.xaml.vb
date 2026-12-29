@@ -461,11 +461,9 @@ Public Class usercAgentsSortie
     End Function
 
 
-    Private Sub BtnAgentListeSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnAgentListeSearch.KeyDown
-        If e.Key = Key.Enter Then
-            SearchAffectation(BtnAgentListeSearch.Text)
-            inputTimer.Stop()
-        End If
+    Private Sub SubmitBtnAgentListeSearch() Handles BtnAgentListeSearch.SearchRequested
+        SearchAffectation(BtnAgentListeSearch.Text)
+        inputTimer.Stop()
     End Sub
 
     Private Sub btnExportExcel_Click(sender As Object, e As RoutedEventArgs) Handles btnExportExcel.Click

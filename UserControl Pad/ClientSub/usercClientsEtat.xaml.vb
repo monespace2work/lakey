@@ -69,11 +69,8 @@ Public Class usercClientsEtat
         Dispatcher.Invoke(Sub() SearchData(BtnClientEtatSearch.Text))
     End Sub
 
-    Private Sub BtnClientEtatSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnClientEtatSearch.KeyDown
-        If e.Key = Key.Enter Then
-            inputTimer.Stop()
-            SearchData(BtnClientEtatSearch.Text)
-        End If
-
+    Private Sub SubmitBtnClientEtatSearch() Handles BtnClientEtatSearch.SearchRequested
+        inputTimer.Stop()
+        SearchData(BtnClientEtatSearch.Text)
     End Sub
 End Class

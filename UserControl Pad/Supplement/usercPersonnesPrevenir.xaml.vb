@@ -576,4 +576,8 @@ Public Class usercPersonnesPrevenir
         stpExportProgress.Visibility = Visibility.Collapsed
         btnExportExcel.IsEnabled = True
     End Sub
+
+    Private Sub SubmitSearch() Handles tbxRecherche.SearchRequested
+        ApplyAgentFilters()
+    End Sub
 End Class

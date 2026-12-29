@@ -25,6 +25,26 @@ Module ObjectsManaging
     Private generalDatabaseSyncWarningShown As Boolean
     Private Const FinContratAffectationRowColorHandlerKey As String = "FinContratAffectationRowColorHandler"
 
+    Public Sub FilterSearchRows(view As DataView, query As String, Optional status As String = "")
+        If view Is Nothing Then Return
+        Dim term = query.Trim()
+        If term.Length = 0 Then
+            view.RowFilter = status
+            Return
+        End If
+
+        ' DataView LIKE treats brackets, percent signs and stars as pattern syntax.
+        term = System.Text.RegularExpressions.Regex.Replace(term.Replace("'", "''"), "[\[\]*%]", "[$0]")
+        Dim matches As New List(Of String)
+        For Each column As DataColumn In view.Table.Columns
+            If column.DataType Is GetType(Byte()) Then Continue For
+            Dim name = column.ColumnName.Replace("\", "\\").Replace("]", "\]")
+            matches.Add($"Convert([{name}], 'System.String') LIKE '%{term}%'")
+        Next
+        Dim textFilter = String.Join(" OR ", matches)
+        view.RowFilter = If(status = "", textFilter, $"({status}) AND ({textFilter})")
+    End Sub
+
     Public Function BuildStatusRowFilter(statusColumn As String,
                                          showActive As Boolean,
                                          showInactive As Boolean,

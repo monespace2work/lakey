@@ -800,8 +800,9 @@ Public Class usercAgentsPlanning
         If isPlanloaded Then ActivValidHebo()
     End Sub
 
-    Private Sub BtnAgentListeSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnAgentListeSearch.KeyDown
-        If e.Key = Key.Enter Then SearchPlanning(BtnAgentListeSearch.Text)
+    Private Sub SubmitBtnAgentListeSearch() Handles BtnAgentListeSearch.SearchRequested
+        inputTimer.Stop()
+        SearchPlanning(BtnAgentListeSearch.Text)
     End Sub
 
     Private Sub dtpDebutSearch_SelectedDateChanged(sender As Object, e As SelectionChangedEventArgs) Handles dtpDebutSearch.SelectedDateChanged, dtpFinSearch.SelectedDateChanged

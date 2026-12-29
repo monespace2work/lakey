@@ -698,11 +698,9 @@ Public Class usercClientsSite
         inputTimer.Start()
     End Sub
 
-    Private Sub BtnDataSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnDataSearch.KeyDown
-        If e.Key = Key.Enter Then
-            inputTimer.Stop()
-            SearchData(BtnDataSearch.Text)
-        End If
+    Private Sub SubmitBtnDataSearch() Handles BtnDataSearch.SearchRequested
+        inputTimer.Stop()
+        SearchData(BtnDataSearch.Text)
     End Sub
 
     Private Sub dtpDebutSearch_SelectedDateChanged(sender As Object, e As SelectionChangedEventArgs) Handles dtpDebutSearch.SelectedDateChanged, dtpFinSearch.SelectedDateChanged

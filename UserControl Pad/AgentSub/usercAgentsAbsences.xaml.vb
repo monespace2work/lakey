@@ -830,11 +830,9 @@ Public Class usercAgentsAbsences
         LoadRowItems(rowView)
     End Sub
 
-    Private Sub BtnAgentAbsenceSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnAgentAbsenceSearch.KeyDown
-        If e.Key = Key.Enter Then
-            inputTimer.Stop()
-            SearchAbsence(BtnAgentAbsenceSearch.Text)
-        End If
+    Private Sub SubmitBtnAgentAbsenceSearch() Handles BtnAgentAbsenceSearch.SearchRequested
+        inputTimer.Stop()
+        SearchAbsence(BtnAgentAbsenceSearch.Text)
     End Sub
 
     Private Sub dtpDebutSearch_SelectedDateChanged(sender As Object, e As SelectionChangedEventArgs) Handles dtpDebutSearch.SelectedDateChanged, dtpFinSearch.SelectedDateChanged

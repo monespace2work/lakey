@@ -58,7 +58,7 @@
                 <Button x:Name="btnRefresh" Content="ACTUALISER" Background="{DynamicResource ThemeSuccessButtonBrush}" Foreground="{DynamicResource ThemeSuccessButtonTextBrush}" Margin="12" Width="100"/>
             </StackPanel>
             <WrapPanel Orientation="Horizontal" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,7,0">
-                <TextBox x:Name="BtnDataSearch" Width="150" Height="36" Style="{StaticResource SearchButtonRounded}" />
+                <local:SearchBox x:Name="BtnDataSearch" Width="150" Height="36" Style="{StaticResource SearchButtonRounded}" />
                 <Button x:Name="btnExportExcel" MinWidth="30" MinHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="White">
                     <Button.Background>
                         <ImageBrush Stretch="Uniform" ImageSource="Logo_excel.png"/>

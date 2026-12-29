@@ -110,11 +110,9 @@ Public Class usercNBanque
         inputTimer.Start()
     End Sub
 
-    Private Sub BtnAgentListeSearch_KeyDown(sender As Object, e As KeyEventArgs) Handles BtnAgentListeSearch.KeyDown
-        If e.Key = Key.Enter Then
-            inputTimer.Stop()
-            SearchNumBanque(BtnAgentListeSearch.Text)
-        End If
+    Private Sub SubmitBtnAgentListeSearch() Handles BtnAgentListeSearch.SearchRequested
+        inputTimer.Stop()
+        SearchNumBanque(BtnAgentListeSearch.Text)
     End Sub
 
     Private Sub cbxAgent_SelectionChanged(sender As Object, e As SelectionChangedEventArgs) Handles cbxAgent.SelectionChanged
