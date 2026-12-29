@@ -816,7 +816,7 @@ Public Class usercAgentsContrat
         istr &= "AND af.FinAffect >= date() "
         istr &= "ORDER BY n.IdNature, a.NomPrenoms"
         openPointMensuel(debut, Fin, istr,
-                         "CONTRATS ARRIVANT À ÉCHÉANCE du " & debut.ToString("dd/MM/yyyy") & " au " & Fin.ToString("dd/MM/yyyy"),
+                         "CONTRATS ARRIVANT À ÉCHÉANCE LE " & Fin.ToString("dd/MM/yyyy"),
                          "Echeances_Contrats")
     End Sub
 

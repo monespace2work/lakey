@@ -2,20 +2,21 @@
 Imports System.Data.SQLite
 Imports System.Collections.Generic
 Imports System.Linq
+Imports System.Windows.Media.Animation
 
 Public Class usercPersonnesPrevenir
     Private Const AgentFields As String =
-        "Quartier, VilleResidence, PersPrevNom, PersPrevContact, PersPrevRelation, PersPrevNom2, PersPrevContact2, PersPrevRelation2"
-    Private Shared ReadOnly ResidenceFields As String() = {"Quartier", "VilleResidence"}
+        "Contacts, Quartier, VilleResidence, PersPrevNom, PersPrevContact, PersPrevRelation, PersPrevNom2, PersPrevContact2, PersPrevRelation2"
+    Private Shared ReadOnly ResidenceFields As String() = {"Contacts", "Quartier", "VilleResidence"}
     Private Shared ReadOnly FirstPersonFields As String() = {"PersPrevNom", "PersPrevContact", "PersPrevRelation"}
     Private Shared ReadOnly SecondPersonFields As String() = {"PersPrevNom2", "PersPrevContact2", "PersPrevRelation2"}
     Private Shared ReadOnly SearchFields As String() = {
-        "NumMatr", "NomPrenoms", "Quartier", "VilleResidence",
+        "NumMatr", "NomPrenoms", "Contacts", "Quartier", "VilleResidence",
         "PersPrevNom", "PersPrevContact", "PersPrevRelation",
         "PersPrevNom2", "PersPrevContact2", "PersPrevRelation2"
     }
     Private ReadOnly updateFields As String() = {
-        "Quartier", "VilleResidence", "PersPrevNom", "PersPrevContact", "PersPrevRelation",
+        "Contacts", "Quartier", "VilleResidence", "PersPrevNom", "PersPrevContact", "PersPrevRelation",
         "PersPrevNom2", "PersPrevContact2", "PersPrevRelation2"
     }
     Private connectionString As String
@@ -29,12 +30,13 @@ Public Class usercPersonnesPrevenir
         connectionString = $"Data Source={DbPath};Version=3;"
         LoadAgents()
         btnImportCsv.IsEnabled = CanModifyDataSpecial
+        SetEditorExpanded(False)
         UpdateValidationState()
     End Sub
 
     Private Sub LoadAgents()
         Dim query As String =
-            "SELECT NumMatr, NomPrenoms, Actif, Quartier, VilleResidence, PersPrevNom, PersPrevContact, " &
+            "SELECT NumMatr, NomPrenoms, Actif, Contacts, Quartier, VilleResidence, PersPrevNom, PersPrevContact, " &
             "PersPrevRelation, PersPrevNom2, PersPrevContact2, PersPrevRelation2 " &
             "FROM agents ORDER BY Actif DESC, NomPrenoms"
         agentData = LoadDataTable(query, connectionString)
@@ -94,6 +96,7 @@ Public Class usercPersonnesPrevenir
         loadingAgentValues = True
         selectedMatricule = Convert.ToString(rowView("NumMatr"))
         tblAgentSelectionne.Text = Convert.ToString(rowView("NomPrenoms")) & " — " & selectedMatricule
+        tbxContacts.Text = FieldValue(rowView, "Contacts")
         tbxQuartier.Text = FieldValue(rowView, "Quartier")
         tbxVilleResidence.Text = FieldValue(rowView, "VilleResidence")
         tbxPersPrevNom.Text = FieldValue(rowView, "PersPrevNom")
@@ -107,12 +110,30 @@ Public Class usercPersonnesPrevenir
         UpdateValidationState()
     End Sub
 
+    Private Sub DgPersonnes_MouseDoubleClick(sender As Object, e As MouseButtonEventArgs)
+        If DgPersonnes.SelectedItem IsNot Nothing Then
+            SetEditorExpanded(True)
+        End If
+    End Sub
+
+    Private Sub btnToggleEditor_Click(sender As Object, e As RoutedEventArgs)
+        SetEditorExpanded(bdrResidence.Visibility <> Visibility.Visible)
+    End Sub
+
+    Private Sub SetEditorExpanded(expanded As Boolean)
+        bdrResidence.Visibility = If(expanded, Visibility.Visible, Visibility.Collapsed)
+        bdrPersons.Visibility = If(expanded, Visibility.Visible, Visibility.Collapsed)
+        dplEditorActions.Visibility = If(expanded, Visibility.Visible, Visibility.Collapsed)
+        btnToggleEditor.Content = If(expanded, "PLIER LA ZONE", "AFFICHER LA ZONE")
+    End Sub
+
     Private Shared Function FieldValue(row As DataRowView, fieldName As String) As String
         Return If(row.Row.IsNull(fieldName), "", Convert.ToString(row(fieldName)))
     End Function
 
     Private Function EditorValues() As Dictionary(Of String, String)
         Return New Dictionary(Of String, String)(StringComparer.Ordinal) From {
+            {"Contacts", tbxContacts.Text.Trim()},
             {"Quartier", tbxQuartier.Text.Trim()},
             {"VilleResidence", tbxVilleResidence.Text.Trim()},
             {"PersPrevNom", tbxPersPrevNom.Text.Trim()},
@@ -125,8 +146,15 @@ Public Class usercPersonnesPrevenir
     End Function
 
     Private Shared Function ValidateGroups(values As IDictionary(Of String, String), context As String) As String
+        If Not IsResidenceValid(values) Then
+            Return context & " : les contacts, le quartier et la ville de résidence sont obligatoires."
+        End If
         If Not GroupHasAll(values, "Quartier", "VilleResidence") Then
             Return context & " : le quartier et la ville de résidence sont obligatoires."
+        End If
+        If Not String.IsNullOrWhiteSpace(values("Contacts")) AndAlso
+           (Not HasAtLeastTwoCharacters(values("Contacts")) OrElse Not HasValidPhone(values("Contacts"))) Then
+            Return context & " : le contact de l'agent doit contenir au moins huit chiffres."
         End If
         If Not GroupIsComplete(values, "PersPrevNom", "PersPrevContact", "PersPrevRelation") Then
             Return context & " : le nom, le contact et la relation de la première personne doivent être renseignés ensemble."
@@ -167,7 +195,10 @@ Public Class usercPersonnesPrevenir
     End Function
 
     Private Shared Function IsResidenceValid(values As IDictionary(Of String, String)) As Boolean
-        Return ResidenceFields.All(Function(field) HasAtLeastTwoCharacters(values(field)))
+        Return HasAtLeastTwoCharacters(values("Contacts")) AndAlso
+               HasValidPhone(values("Contacts")) AndAlso
+               HasAtLeastTwoCharacters(values("Quartier")) AndAlso
+               HasAtLeastTwoCharacters(values("VilleResidence"))
     End Function
 
     Private Shared Function IsFirstPersonValid(values As IDictionary(Of String, String)) As Boolean
@@ -197,6 +228,9 @@ Public Class usercPersonnesPrevenir
         stpResidence.IsEnabled = canModify
         stpPersAperv1.IsEnabled = residenceReady
         stpPersAperv2.IsEnabled = firstPersonReady
+        bdrResidence.Opacity = If(canModify, 1.0, 0.72)
+        stpPersAperv1.Opacity = If(residenceReady, 1.0, 0.72)
+        stpPersAperv2.Opacity = If(firstPersonReady, 1.0, 0.72)
 
         SetValidationButton(btnValidResidence, canModify AndAlso IsResidenceValid(values))
         SetValidationButton(btnValidPers1, residenceReady AndAlso IsFirstPersonValid(values))
@@ -218,6 +252,7 @@ Public Class usercPersonnesPrevenir
     Private Sub btnViderResidence_Click(sender As Object, e As RoutedEventArgs)
         If Not btnViderResidence.IsEnabled Then Return
         Dim updates As New Dictionary(Of String, String)(StringComparer.Ordinal) From {
+            {"Contacts", ""},
             {"Quartier", ""},
             {"VilleResidence", ""}
         }
@@ -270,6 +305,7 @@ Public Class usercPersonnesPrevenir
                 Throw New FormatException("Le CSV doit contenir une colonne NumMatr ou Matricule.")
             End If
             Dim columnsByField As New Dictionary(Of String, String()) From {
+                {"Contacts", New String() {"Contacts", "Contact"}},
                 {"Quartier", New String() {"Quartier"}},
                 {"VilleResidence", New String() {"VilleResidence", "Ville de résidence", "Ville"}},
                 {"PersPrevNom", New String() {"PersPrevNom"}},
@@ -364,7 +400,7 @@ Public Class usercPersonnesPrevenir
                 If Not reader.Read() Then
                     Throw New InvalidOperationException("Ligne " & rowNumber & " : agent introuvable pour le matricule « " & matricule & " ».")
                 End If
-                For Each field As String In {"Quartier", "VilleResidence", "PersPrevNom", "PersPrevContact", "PersPrevRelation", "PersPrevNom2", "PersPrevContact2", "PersPrevRelation2"}
+                For Each field As String In {"Contacts", "Quartier", "VilleResidence", "PersPrevNom", "PersPrevContact", "PersPrevRelation", "PersPrevNom2", "PersPrevContact2", "PersPrevRelation2"}
                     result(field) = If(reader.IsDBNull(reader.GetOrdinal(field)), "", Convert.ToString(reader(field)))
                 Next
                 If reader.Read() Then
@@ -409,6 +445,7 @@ Public Class usercPersonnesPrevenir
         loadingAgentValues = True
         selectedMatricule = Nothing
         tblAgentSelectionne.Text = "Sélectionnez un agent dans la liste."
+        tbxContacts.Clear()
         tbxQuartier.Clear()
         tbxVilleResidence.Clear()
         tbxPersPrevNom.Clear()
@@ -425,6 +462,7 @@ Public Class usercPersonnesPrevenir
     Private Sub btnValidResidence_Click(sender As Object, e As RoutedEventArgs) Handles btnValidResidence.Click
         If Not btnValidResidence.IsEnabled Then Return
         Dim updates As New Dictionary(Of String, String)(StringComparer.Ordinal) From {
+            {"Contacts", tbxContacts.Text.Trim()},
             {"Quartier", tbxQuartier.Text.Trim()},
             {"VilleResidence", tbxVilleResidence.Text.Trim()}
         }
@@ -476,6 +514,8 @@ Public Class usercPersonnesPrevenir
             For Each item As KeyValuePair(Of String, String) In updates
                 persistedValues(item.Key) = item.Value
                 Select Case item.Key
+                    Case "Contacts"
+                        tbxContacts.Text = item.Value
                     Case "Quartier"
                         tbxQuartier.Text = item.Value
                     Case "VilleResidence"
@@ -511,5 +551,29 @@ Public Class usercPersonnesPrevenir
         Catch ex As Exception
             MessageBox.Show("La mise à jour a échoué : " & ex.Message, "Personnes à prévenir", MessageBoxButton.OK, MessageBoxImage.Error)
         End Try
+    End Sub
+
+    Private Async Sub btnExportExcel_Click(sender As Object, e As RoutedEventArgs) Handles btnExportExcel.Click
+        StartExportProgress()
+        Try
+            Await Task.Delay(100)
+            ExportDGtoExcel(DgPersonnes, "Personnes_a_prevenir", "Personnes à prévenir")
+        Finally
+            StopExportProgress()
+        End Try
+    End Sub
+
+    Private Sub StartExportProgress()
+        btnExportExcel.IsEnabled = False
+        stpExportProgress.Visibility = Visibility.Visible
+        Dim storyboard = TryCast(Resources("ExportProgressStoryboard"), Storyboard)
+        storyboard?.Begin(stpExportProgress, True)
+    End Sub
+
+    Private Sub StopExportProgress()
+        Dim storyboard = TryCast(Resources("ExportProgressStoryboard"), Storyboard)
+        storyboard?.Stop(stpExportProgress)
+        stpExportProgress.Visibility = Visibility.Collapsed
+        btnExportExcel.IsEnabled = True
     End Sub
 End Class

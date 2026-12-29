@@ -33,4 +33,8 @@ Public Class usercEvenement
                 ckbxShowInactive.Checked, ckbxShowInactive.Unchecked
         ApplyActifFilter()
     End Sub
+
+    Private Sub DgEvent_MouseDoubleClick(sender As Object, e As MouseButtonEventArgs) Handles DgEvent.MouseDoubleClick
+        expList.IsExpanded = True
+    End Sub
 End Class

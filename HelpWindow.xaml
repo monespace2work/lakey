@@ -37,7 +37,7 @@
                         <Run Text="LAKEY est une application de gestion des équipes et des activités associées. Elle centralise les informations des agents, leurs contrats, affectations et plannings, ainsi que les données des clients et de leurs sites. Le tableau de bord présente des indicateurs et des listes utiles au suivi quotidien."/>
                     </Paragraph>
                     <Paragraph TextAlignment="Justify" Margin="0,0,0,10">
-                        <Run Text="Les rubriques disponibles peuvent dépendre du profil et des droits de l'utilisateur. L'interface propose un mode clair et un mode sombre. Si la base générale est indisponible, l'application peut signaler un fonctionnement en mode local ; les modifications locales ne sont alors pas synchronisées automatiquement."/>
+                        <Run Text="Les rubriques disponibles peuvent dépendre du profil et des droits de l'utilisateur. L'interface propose un mode clair et un mode sombre. Les panneaux principaux peuvent être réduits pour agrandir la zone de travail. Si la base générale est indisponible, l'application peut signaler un fonctionnement en mode local ; les modifications locales ne sont alors pas synchronisées automatiquement tant que la reconnexion n'a pas été réalisée."/>
                     </Paragraph>
                     <Paragraph FontSize="16" FontWeight="Bold" Foreground="#0B2440" Margin="0,8,0,6">
                         <Run Text="Fonctionnalités principales"/>
@@ -46,7 +46,7 @@
                         <Run Text="Tableau de bord"/>
                     </Paragraph>
                     <Paragraph Margin="0,0,0,6">
-                        <Run Text="Consultez les évolutions d'effectifs, les informations clients, les agents et sites actifs, ainsi que les contrats arrivant à échéance et d'autres listes de suivi. Survolez un point, une barre ou une part de graphique pour afficher une infobulle contrastée avec le nom de la série et la valeur. Les sections « Détails » ouvrent les tableaux associés."/>
+                        <Run Text="Consultez les évolutions d'effectifs, les tranches d'âge, la répartition des clients, les sites par ville, les agents et sites actifs, ainsi que les contrats arrivant à échéance. Survolez un point, une barre ou une part de graphique pour afficher une infobulle avec le nom de la série et la valeur. Les sections « Détails » ouvrent les tableaux associés et les listes proposent des actions contextuelles selon vos droits."/>
                     </Paragraph>
                     <Paragraph FontSize="13" FontWeight="Bold" Foreground="#244F83" Margin="0,5,0,2">
                         <Run Text="Agents et traitements"/>
@@ -64,13 +64,34 @@
                         <Run Text="Suppléments et paramètres"/>
                     </Paragraph>
                     <Paragraph Margin="0,0,0,6">
-                        <Run Text="Selon le profil, les suppléments comprennent les rappels, mémos ou notes, événements, comptabilité et informations CNSS. Les paramètres servent à gérer les réglages généraux et les utilisateurs."/>
+                        <Run Text="Selon le profil, les suppléments comprennent les rappels, mémos ou notes, événements, comptabilité, informations CNSS et autres informations utiles. Les paramètres permettent de gérer les réglages généraux, les utilisateurs, l'apparence de l'application, le module anniversaires et le basculement entre les modes connecté et local."/>
+                    </Paragraph>
+                    <Paragraph FontSize="13" FontWeight="Bold" Foreground="#244F83" Margin="0,5,0,2">
+                        <Run Text="Navigation, thèmes et panneaux"/>
+                    </Paragraph>
+                    <Paragraph Margin="0,0,0,6">
+                        <Run Text="Chaque changement de page centrale est mémorisé : le raccourci Ctrl+Alt+Z permet de revenir à la page précédente. Les flèches situées sur les panneaux de gauche et de droite permettent de les réduire ou de les développer afin d'ajuster l'espace de travail. Le mode clair ou sombre peut être sélectionné dans Paramètres ou avec Ctrl+Maj+M ; son réglage est conservé."/>
+                    </Paragraph>
+                    <Paragraph FontSize="13" FontWeight="Bold" Foreground="#244F83" Margin="0,5,0,2">
+                        <Run Text="Anniversaires"/>
+                    </Paragraph>
+                    <Paragraph Margin="0,0,0,6">
+                        <Run Text="Le module Anniversaires affiche les anniversaires à venir sur une semaine ou un mois, ceux du mois précédent et les résultats d'une recherche par nom, matricule ou ville de résidence. Lorsqu'un anniversaire du jour est détecté, une fenêtre de rappel peut s'ouvrir et un bouton indique le nombre d'anniversaires non confirmés. Le bouton « J'ai vu » confirme la notification pour cet agent et cette année. Ce module peut être activé ou désactivé dans Paramètres."/>
+                    </Paragraph>
+                    <Paragraph FontSize="13" FontWeight="Bold" Foreground="#244F83" Margin="0,5,0,2">
+                        <Run Text="Mode local, sauvegarde et journal"/>
+                    </Paragraph>
+                    <Paragraph Margin="0,0,0,6">
+                        <Run Text="Le menu Actions permet de sauvegarder les données, consulter le journal des opérations, changer d'utilisateur, se déconnecter ou quitter l'application. Le journal peut être filtré par date, type d'action, opérateur ou recherche libre. Selon les droits du compte, les administrateurs peuvent consulter l'ensemble des journaux tandis qu'un utilisateur ordinaire consulte uniquement ses propres opérations."/>
+                    </Paragraph>
+                    <Paragraph Margin="0,0,0,6">
+                        <Run Text="En mode local, l'application utilise une copie de travail des données et affiche un indicateur adapté. Le bouton « Passer en mode connecté » permet de retrouver la base générale. Une reconnexion peut proposer d'ajouter à la base générale les nouveaux enregistrements locaux manquants ; les éléments déjà présents dans la base générale conservent leur priorité. Les comptes, profils, sessions et l'historique du journal ne sont pas concernés par cette fusion."/>
                     </Paragraph>
                     <Paragraph FontSize="13" FontWeight="Bold" Foreground="#244F83" Margin="0,5,0,2">
                         <Run Text="Raccourcis et recherches"/>
                     </Paragraph>
                     <Paragraph Margin="0,0,0,6">
-                        <Run Text="Les boutons de raccourci en haut de la fenêtre ouvrent rapidement les fonctions Agents et Clients. Les champs de recherche filtrent les listes ; saisissez un terme puis appuyez sur Entrée."/>
+                        <Run Text="Les boutons de raccourci en haut de la fenêtre ouvrent rapidement les fonctions Agents, Clients et Suppléments. Les champs de recherche filtrent les listes ; saisissez un terme puis appuyez sur Entrée pour rechercher. Les tableaux proposent également un menu contextuel permettant, selon les droits et le type de ligne, de copier, résumer, modifier, consulter ou ouvrir directement un contrat, une affectation, une absence ou une autre vue liée."/>
                     </Paragraph>
                     <Paragraph FontSize="13" FontWeight="Bold" Foreground="#244F83" Margin="0,5,0,2">
                         <Run Text="Raccourcis clavier"/>
@@ -83,7 +104,14 @@
                     </Paragraph>
                     <Paragraph Margin="0,0,0,6">
                         <Run Text="Tableau de bord : Ctrl+Alt+T"/><LineBreak/>
-                        <Run Text="Actualiser : Ctrl+Maj+A"/>
+                        <Run Text="Page précédente : Ctrl+Alt+Z"/><LineBreak/>
+                        <Run Text="Changer d'utilisateur : Ctrl+Alt+U"/><LineBreak/>
+                        <Run Text="Actualiser : Ctrl+Maj+A"/><LineBreak/>
+                        <Run Text="Sauvegarder : Ctrl+Maj+U"/><LineBreak/>
+                        <Run Text="Mode clair/sombre : Ctrl+Maj+M"/><LineBreak/>
+                        <Run Text="Basculer mode local/connecté : Ctrl+Maj+K"/><LineBreak/>
+                        <Run Text="Déconnexion : Ctrl+Maj+X"/><LineBreak/>
+                        <Run Text="Quitter : Ctrl+Maj+Q"/>
                     </Paragraph>
                     <Paragraph FontWeight="Bold" Foreground="#315B91" Margin="0,2,0,2">
                         <Run Text="Agents"/>
@@ -96,7 +124,8 @@
                         <Run Text="Absences : Ctrl+Maj+N"/><LineBreak/>
                         <Run Text="Heures supplémentaires : Ctrl+Maj+H"/><LineBreak/>
                         <Run Text="Point Congés : Ctrl+Maj+P"/><LineBreak/>
-                        <Run Text="Sortie : Ctrl+Maj+O"/>
+                        <Run Text="Sortie : Ctrl+Maj+O"/><LineBreak/>
+                        <Run Text="Anniversaires : Ctrl+Maj+V"/>
                     </Paragraph>
                     <Paragraph FontWeight="Bold" Foreground="#315B91" Margin="0,2,0,2">
                         <Run Text="Clients"/>
@@ -105,11 +134,10 @@
                         <Run Text="Contrat : Ctrl+Maj+C"/><LineBreak/>
                         <Run Text="Site : Ctrl+Maj+T"/><LineBreak/>
                         <Run Text="Poste : Ctrl+Maj+S"/><LineBreak/>
-                        <Run Text="État : Ctrl+Maj+V"/><LineBreak/>
                         <Run Text="Agents affectés : Ctrl+Maj+G"/>
                     </Paragraph>
                     <Paragraph Margin="0,0,0,10">
-                        <Run Text="Ctrl+Maj+A reste réservé à Actualiser. Le raccourci d'accès à État est donc Ctrl+Maj+V. Le raccourci Absences ouvre la vue commune Absences/Permissions."/>
+                        <Run Text="Le raccourci Absences ouvre la vue commune Absences/Permissions. Ctrl+Maj+V ouvre le module Anniversaires ; aucune combinaison clavier dédiée n'est actuellement attribuée à la vue État des clients."/>
                     </Paragraph>
                     <Paragraph FontSize="16" FontWeight="Bold" Foreground="#0B2440" Margin="0,8,0,6">
                         <Run Text="Exporter ce guide en PDF"/>

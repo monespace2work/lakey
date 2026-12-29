@@ -163,6 +163,11 @@ Public Class usercAgentsPlanning
         elpStatus.Visibility = Visibility.Collapsed
     End Sub
 
+    Private Sub RefreshPlanningList()
+        ' Garder les filtres visibles et éviter de recharger les listes de configuration.
+        SearchPlanning(BtnAgentListeSearch.Text)
+    End Sub
+
     Private Sub OnInputTimerElapsed(sender As Object, e As EventArgs)
         inputTimer.Stop()
         ' Afficher le texte du TextBox
@@ -204,7 +209,7 @@ Public Class usercAgentsPlanning
 
             elpStatus.Visibility = Visibility.Visible
             Await Task.Run(Sub() ImportPlanningCsv(table, hasHeader, dialog.FileName))
-            Await RefreshAfterDatabaseMutationAsync(Sub() initializ())
+            Await RefreshAfterDatabaseMutationAsync(Sub() RefreshPlanningList())
             MessageBox.Show(table.Rows.Count & " affectation(s) au planning importée(s) avec succès.", "Import CSV", MessageBoxButton.OK, MessageBoxImage.Information)
         Catch ex As Exception
             MessageBox.Show("L'import CSV du planning a échoué : " & ex.Message, "Import CSV", MessageBoxButton.OK, MessageBoxImage.Error)
@@ -298,10 +303,15 @@ Public Class usercAgentsPlanning
 
     Function LoadPlan12h() As Boolean
         LoadPlan12h = False
-
+        'Dim VilleSite As String
         If cbxSite.SelectedIndex >= 0 And Not is12Hloaded Then
-            If FilmyCbx("select a.AgentAffect from affectation a where a.FinAffect>=date() and a.SiteAffect like '" & cbxSite.SelectedItem & "' order by a.AgentAffect", CbxNom12H, LocalConnxStr) Then
-                If FilmyCbx("select a.AgentAffect from affectation a where a.FinAffect>=date() and a.SiteAffect like '" & cbxSite.SelectedItem & "' order by a.AgentAffect", CbxNomRemplace12H, LocalConnxStr) Then
+            Dim VilleSite As String = "Lomé"
+            VilleSite = MyStatValStr("select s.Localisation from siteaffectation s where s.NomSite like '" & Apost(cbxSite.SelectedItem) & "'")
+            If FilmyCbx("select a.AgentAffect from affectation a where a.FinAffect>=date() and a.SiteAffect like '" & Apost(cbxSite.SelectedItem) & "' order by a.AgentAffect", CbxNom12H, LocalConnxStr) Then
+                Dim iStr As String = "select a.AgentAffect, a.SiteAffect from affectation a join siteaffectation s on s.NomSite=a.SiteAffect "
+                iStr += "where a.FinAffect>=date() and (a.SiteAffect like '%rondier%') and s.Localisation like '" & Apost(VilleSite) & "' "
+                iStr += "order by a.AgentAffect "
+                If FilmyCbx(iStr, CbxNomRemplace12H, LocalConnxStr) Then
 
                 End If
                 FilmyCbx("select d.JourRepos from PosteRepos d where d.Actif=1 order by d.Ordre", CbxJrRepos, LocalConnxStr)
@@ -324,7 +334,7 @@ Public Class usercAgentsPlanning
     Function LoadPlanHebdo() As Boolean
         LoadPlanHebdo = False
         If Not isHebdoloaded Then
-            If FilmyCbx("select NomPrenoms from agents where Actif=1 order by NomPrenoms", CbxNomHebdo, LocalConnxStr) Then
+            If FilmyCbx("select NomPrenoms from agents a where Actif=1 and a.Fonction like 'aps' order by NomPrenoms", CbxNomHebdo, LocalConnxStr) Then
                 dtpDebutHebdo.SelectedDate = DebutDuMois(Today)
                 dtpFinHebdo.SelectedDate = CDate("31/12/" & Today.Year)
                 isHebdoloaded = True
@@ -451,18 +461,27 @@ Public Class usercAgentsPlanning
 
     End Sub
     Sub filHebdoJour()
-        If FilmyCbx("select p.Code||'# '||p.Designation from postes p where p.Actif=1 order by p.Designation", cbxLundiPst, LocalConnxStr) Then
-            cbxLundiPst.Items.Insert(0, "REPOS")
-        Else
-            ClearHebdoJour()
-        End If
-        If cbxLundiPst.Items.Count > 0 Then
-            cbxMardiPst.ItemsSource = cbxLundiPst.Items
-            cbxMercrediPst.ItemsSource = cbxLundiPst.Items
-            cbxJeudiPst.ItemsSource = cbxLundiPst.Items
-            cbxVendrediPst.ItemsSource = cbxLundiPst.Items
-            cbxSamediPst.ItemsSource = cbxLundiPst.Items
-            cbxDimanchePst.ItemsSource = cbxLundiPst.Items
+        Dim iSite As String = ""
+        Dim iSt As String = ""
+        If CbxNomHebdo.SelectedIndex >= 0 Then
+            iSt = "select s.Localisation  from affectation a join siteaffectation s on s.NomSite=a.SiteAffect where a.FinAffect>=date() and a.AgentAffect like '" & Apost(CbxNomHebdo.SelectedItem) & "' "
+            iSite = MyStatValStr(iSt, LocalConnxStr)
+            Dim iStr As String = "select p.Code||'# '||p.Designation from postes p join siteaffectation s on p.NomSite=s.NomSite "
+            iStr += "where p.Actif=1 and p.Duree not like '24 heures'  and s.Localisation like  '" & Apost(iSite) & "' and p.Designation not like '%rondier%' order by p.Designation"
+            'MsgBox(iStr)
+            If FilmyCbx(iStr, cbxLundiPst, LocalConnxStr) Then
+                cbxLundiPst.Items.Insert(0, "REPOS")
+            Else
+                ClearHebdoJour()
+            End If
+            If cbxLundiPst.Items.Count > 0 Then
+                cbxMardiPst.ItemsSource = cbxLundiPst.Items
+                cbxMercrediPst.ItemsSource = cbxLundiPst.Items
+                cbxJeudiPst.ItemsSource = cbxLundiPst.Items
+                cbxVendrediPst.ItemsSource = cbxLundiPst.Items
+                cbxSamediPst.ItemsSource = cbxLundiPst.Items
+                cbxDimanchePst.ItemsSource = cbxLundiPst.Items
+            End If
         End If
     End Sub
 
@@ -477,7 +496,7 @@ Public Class usercAgentsPlanning
             dtpFin12H24H.SelectedDate = CDate("31/12/" & Today.Year) ' FinDuMois(Today)
             cbxSite.SelectedIndex = -1
             lbxNumPoste.Items.Clear()
-            Await RefreshAfterDatabaseMutationAsync(Sub() initializ())
+            Await RefreshAfterDatabaseMutationAsync(Sub() RefreshPlanningList())
 
         End If
         elpStatus.Visibility = Visibility.Collapsed
@@ -494,7 +513,7 @@ Public Class usercAgentsPlanning
             dtpFin12H24H.SelectedDate = CDate("31/12/" & Today.Year) 'FinDuMois(Today)
             cbxSite.SelectedIndex = -1
             lbxNumPoste.Items.Clear()
-            Await RefreshAfterDatabaseMutationAsync(Sub() initializ())
+            Await RefreshAfterDatabaseMutationAsync(Sub() RefreshPlanningList())
         End If
         elpStatus.Visibility = Visibility.Collapsed
     End Sub
@@ -505,7 +524,7 @@ Public Class usercAgentsPlanning
         If PlanSemaineLibre(dtpDebutHebdo.SelectedDate.Value, dtpFinHebdo.SelectedDate.Value) = True Then
             Await RefreshAfterDatabaseMutationAsync(
                 Sub()
-                    initializ()
+                    RefreshPlanningList()
                     initializHebdo()
                 End Sub)
         End If
@@ -754,7 +773,7 @@ Public Class usercAgentsPlanning
             If CbxPosteRemplace.SelectedIndex = 0 And CbxAgentSortant.SelectedIndex > 0 Then
                 If RemplaceAgentInPlanning(dtpDebutSubst.SelectedDate.Value, dtpFinSubst.SelectedDate.Value) Then
                     MsgBox("DONNEES MISE A JOUR AVEC SUCCES")
-                    Await RefreshAfterDatabaseMutationAsync(Sub() initializ())
+                    Await RefreshAfterDatabaseMutationAsync(Sub() RefreshPlanningList())
                     stpSubstContent.Visibility = Visibility.Collapsed
                 End If
             End If
@@ -762,7 +781,7 @@ Public Class usercAgentsPlanning
                 If LocalModeBb Then MsgBox("Vous travaillez en MODE LOCAL ")
                 If RemplaceAgentPlan(dtpDebutSubst.SelectedDate.Value, dtpFinSubst.SelectedDate.Value, ExtractPosteCode(CbxPosteRemplace.SelectedItem)) Then
                     MsgBox("DONNEES MISE A JOUR AVEC SUCCES")
-                    Await RefreshAfterDatabaseMutationAsync(Sub() initializ())
+                    Await RefreshAfterDatabaseMutationAsync(Sub() RefreshPlanningList())
                     stpSubstContent.Visibility = Visibility.Collapsed
                 End If
             End If
@@ -817,7 +836,7 @@ Public Class usercAgentsPlanning
                 MsgBox("Données supprimées avec succès")
                 Await RefreshAfterDatabaseMutationAsync(
                     Sub()
-                        initializ()
+                        RefreshPlanningList()
                         CbxAgentSortant.SelectedIndex = -1
                         CbxPosteRemplace.SelectedIndex = -1
                         CbxAgentEntrant.SelectedIndex = -1

@@ -6,6 +6,13 @@
              xmlns:local="clr-namespace:Lakey"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Loaded="UserControl_Loaded">
+             <UserControl.Resources>
+                 <Storyboard x:Key="ExportProgressStoryboard" RepeatBehavior="Forever">
+                     <DoubleAnimation Storyboard.TargetName="ExportProgressRotation"
+                                      Storyboard.TargetProperty="Angle"
+                                      From="0" To="360" Duration="0:0:0.8"/>
+                 </Storyboard>
+             </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" MinHeight="56"/>
@@ -40,6 +47,8 @@
                             <Ellipse x:Name="elpStatus" Fill="Red" Width="10" Height=" 10" Visibility="Collapsed" />
                             <TextBlock x:Name="tblNbBanque" Text=" Nombre d'agents actifs : " Background="#FF00170C" Foreground="LightSkyBlue" Margin="5,0,0,0" HorizontalAlignment="Center" />
 
+                            <Expander x:Name="expEditor" Header="Zone de saisie banque" IsExpanded="False" Margin="10"
+                                      Foreground="{DynamicResource ThemeInkBrush}">
                             <StackPanel x:Name="stpAddNewFonction" Background="#66020A3E" Margin="10" >
                                 <StackPanel Orientation="Horizontal" Margin="10,10,10,0">
                                     <StackPanel>                                        
@@ -105,7 +114,29 @@
 
 
                             </StackPanel>
+                            </Expander>
 
+                            <DockPanel LastChildFill="False" Margin="0,6,0,4">
+                                <TextBlock Text="Liste des comptes bancaires" Foreground="{DynamicResource ThemeInkBrush}" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" DockPanel.Dock="Left" Margin="4,0"/>
+                                <StackPanel x:Name="stpExportProgress" Orientation="Horizontal" DockPanel.Dock="Right"
+                                            VerticalAlignment="Center" Margin="4,0" Visibility="Collapsed">
+                                    <Ellipse Width="22" Height="22" Stroke="{DynamicResource ThemeAccentBrush}"
+                                             StrokeThickness="4" StrokeDashArray="2,2"
+                                             RenderTransformOrigin="0.5,0.5" Margin="0,0,6,0">
+                                        <Ellipse.RenderTransform>
+                                            <RotateTransform x:Name="ExportProgressRotation"/>
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+                                    <TextBlock Text="Export..." Foreground="{DynamicResource ThemeInkBrush}"
+                                               VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <Button x:Name="btnExportExcel" Content="EXPORTER EXCEL" MinWidth="145" Padding="10,5"
+                                        DockPanel.Dock="Right" Margin="4"
+                                        Background="{DynamicResource ThemeSuccessButtonBrush}"
+                                        Foreground="{DynamicResource ThemeSuccessButtonTextBrush}"
+                                        BorderBrush="{DynamicResource ThemeBorderBrush}"/>
+                            </DockPanel>
                             <DataGrid x:Name="DgBanque" AutoGenerateColumns="True" />
                         </StackPanel>
                     </Grid>

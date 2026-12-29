@@ -1,5 +1,6 @@
 ﻿Imports System.Data
 Imports System.Windows.Threading
+Imports System.Windows.Media.Animation
 Public Class usercNCNSS
     Dim inputTimer As DispatcherTimer
     Dim iConnxStr As String
@@ -143,6 +144,7 @@ Public Class usercNCNSS
 
     Private Sub Dgcnss_MouseDoubleClick(sender As Object, e As MouseButtonEventArgs) Handles Dgcnss.MouseDoubleClick
         Dim rowView As Data.DataRowView = TryCast(Dgcnss.CurrentItem, Data.DataRowView)
+        expEditor.IsExpanded = True
         LoadRowItems(rowView)
     End Sub
     Sub LoadRowItems(rowView As Data.DataRowView)
@@ -215,6 +217,30 @@ Public Class usercNCNSS
             End If
         End If
 
+    End Sub
+
+    Private Async Sub btnExportExcel_Click(sender As Object, e As RoutedEventArgs) Handles btnExportExcel.Click
+        StartExportProgress()
+        Try
+            Await Task.Delay(100)
+            ExportDGtoExcel(Dgcnss, "Informations_CNSS", "Numéros CNSS des agents")
+        Finally
+            StopExportProgress()
+        End Try
+    End Sub
+
+    Private Sub StartExportProgress()
+        btnExportExcel.IsEnabled = False
+        stpExportProgress.Visibility = Visibility.Visible
+        Dim storyboard = TryCast(Resources("ExportProgressStoryboard"), Storyboard)
+        storyboard?.Begin(stpExportProgress, True)
+    End Sub
+
+    Private Sub StopExportProgress()
+        Dim storyboard = TryCast(Resources("ExportProgressStoryboard"), Storyboard)
+        storyboard?.Stop(stpExportProgress)
+        stpExportProgress.Visibility = Visibility.Collapsed
+        btnExportExcel.IsEnabled = True
     End Sub
 
 End Class

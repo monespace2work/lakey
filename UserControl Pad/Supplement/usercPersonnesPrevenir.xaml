@@ -6,7 +6,32 @@
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1100"
              Loaded="UserControl_Loaded">
-    <Grid>
+    <UserControl.Resources>
+        <Storyboard x:Key="ExportProgressStoryboard" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="ExportProgressRotation"
+                             Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:0.8"/>
+        </Storyboard>
+        <Style x:Key="ContactSaveButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="112"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeContactSaveBorderBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeContactSaveBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeContactSaveTextBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ThemeContactSaveHoverBrush}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.55"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid Background="{DynamicResource ThemeContentSurfaceBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -14,19 +39,19 @@
         <Border Grid.Row="0" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" Style="{StaticResource SectionHeaderBorder}">
             <Grid Margin="8">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                     <CheckBox x:Name="ckbxShowActive" Content="Actif" IsChecked="True"
                               Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4,0"/>
                     <CheckBox x:Name="ckbxShowInactive" Content="Inactif" IsChecked="False"
                               Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="8,0"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0">
                     <Label Content="OUTILS SUPPLÉMENTAIRES /" Foreground="{DynamicResource ThemeSectionHeaderTextBrush}" FontSize="15"/>
-                    <Label Content="PERSONNES À PRÉVENIR" Foreground="{DynamicResource ThemeSectionHeaderAccentBrush}" FontSize="20" FontWeight="Bold"/>
+                    <Label Content="INFORMATIONS UTILES" Foreground="{DynamicResource ThemeSectionHeaderAccentBrush}" FontSize="20" FontWeight="Bold"/>
                 </StackPanel>
                 <TextBox x:Name="tbxRecherche" Grid.Column="2" Width="150" Height="36"
                          Style="{StaticResource SearchButtonRounded}" VerticalAlignment="Center"/>
@@ -38,7 +63,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <Border Grid.Row="0" Margin="0,8,0,0" Padding="10"
-                    Background="#66020A3E" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1">
+                    Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeContentBorderBrush}" BorderThickness="1">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -47,74 +72,130 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock x:Name="tblAgentSelectionne" Grid.Row="0" Margin="4"
-                               Foreground="White" FontSize="15" FontWeight="Bold"
-                               Text="Sélectionnez un agent dans la liste."/>
-                    <DockPanel Grid.Row="4" LastChildFill="False" Margin="4,8,4,0">
-                        <TextBlock Text="* Quartier et ville obligatoires; renseignez ensemble les champs de chaque personne." Foreground="White" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                    <DockPanel Grid.Row="0" LastChildFill="False" Margin="4">
+                        <TextBlock x:Name="tblAgentSelectionne"
+                                   Foreground="{DynamicResource ThemeHeadingBrush}" FontSize="18" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" DockPanel.Dock="Left"
+                                   Text="Sélectionnez un agent dans la liste."/>
+                        <Button x:Name="btnToggleEditor" Content="AFFICHER LA ZONE" MinWidth="150" Margin="8,0,0,0"
+                                DockPanel.Dock="Right" Padding="10,5"
+                                Background="{DynamicResource ThemeCardBrush}" Foreground="{DynamicResource ThemeInkBrush}"
+                                BorderBrush="{DynamicResource ThemeBorderBrush}" Click="btnToggleEditor_Click"/>
+                    </DockPanel>
+                    <DockPanel x:Name="dplEditorActions" Grid.Row="4" LastChildFill="False" Margin="4,8,4,0" Visibility="Collapsed">
+                        <TextBlock Text="* Contacts, quartier et ville obligatoires; renseignez ensemble les champs de chaque personne." Foreground="{DynamicResource ThemeInputPlaceholderBrush}" VerticalAlignment="Center" DockPanel.Dock="Left"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
                             <Button x:Name="btnImportCsv" Content="IMPORTER CSV" MinWidth="125" Margin="4" Padding="8,5"
-                                    Background="#FF757A0F" Foreground="White"
-                                    ToolTip="CSV avec en-têtes : NumMatr, Quartier, VilleResidence, PersPrevNom, PersPrevContact, PersPrevRelation, PersPrevNom2, PersPrevContact2, PersPrevRelation2. Une cellule vide laisse la valeur inchangée."/>
-                            <Button x:Name="btnAnnuler" Content="ANNULER" MinWidth="90" Margin="4" Padding="8,5" Click="btnAnnuler_Click"/>
+                                    Background="{DynamicResource ThemeActionWarningBrush}" Foreground="{DynamicResource ThemeActionWarningTextBrush}"
+                                    ToolTip="CSV avec en-têtes : NumMatr, Contacts, Quartier, VilleResidence, PersPrevNom, PersPrevContact, PersPrevRelation, PersPrevNom2, PersPrevContact2, PersPrevRelation2. Une cellule vide laisse la valeur inchangée."/>
+                            <Button x:Name="btnAnnuler" Content="ANNULER" MinWidth="90" Margin="4" Padding="8,5"
+                                    Background="{DynamicResource ThemeCardBrush}" Foreground="{DynamicResource ThemeInkBrush}" Click="btnAnnuler_Click"/>
                         </StackPanel>
                     </DockPanel>
-                    <StackPanel x:Name="stpResidence" Grid.Row="1" Margin="0,4"
-                                Orientation="Horizontal" IsEnabled="False">
-                        <TextBlock Text="Quartier *" Foreground="White" VerticalAlignment="Center" Margin="4"/>
-                        <TextBox x:Name="tbxQuartier" Margin="4" Padding="5" MinWidth="150"
+                    <Border x:Name="bdrResidence" Grid.Row="1" Margin="0,4" Padding="8" CornerRadius="6"
+                            Visibility="Collapsed"
+                            Background="{DynamicResource ThemeAccentSoftBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1">
+                        <StackPanel x:Name="stpResidence" IsEnabled="False">
+                        <TextBlock Text="Contacts et localisation " FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeHeadingBrush}" TextDecorations="Underline"/>
+                        <StackPanel Margin="20,4,0,4" Orientation="Horizontal" >
+                            <TextBlock Text="Contacts *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxContacts" Margin="4" Padding="5" MinWidth="150" TextChanged="AgentFields_TextChanged"/>
+                            <TextBlock Text="Quartier *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxQuartier" Margin="4" Padding="5" MinWidth="150" TextChanged="AgentFields_TextChanged"/>
+                            <TextBlock Text="Ville de résidence *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxVilleResidence" Margin="4" Padding="5" MinWidth="150"
                                  TextChanged="AgentFields_TextChanged"/>
-                        <TextBlock Text="Ville de résidence *" Foreground="White" VerticalAlignment="Center" Margin="4"/>
-                        <TextBox x:Name="tbxVilleResidence" Margin="4" Padding="5" MinWidth="150"
-                                 TextChanged="AgentFields_TextChanged"/>
-                        <Button x:Name="btnValidResidence" Content="Enregistrer" Margin="10,0,4,2"
-                                Background="#FF022300" Visibility="Collapsed" IsEnabled="False"/>
-                        <Button x:Name="btnViderResidence" Content="VIDER" Margin="4,0"
+                            <Button x:Name="btnValidResidence" Content="Enregistrer" Margin="10,0,4,2"
+                                Style="{StaticResource ContactSaveButtonStyle}" Visibility="Collapsed" IsEnabled="False"/>
+                            <Button x:Name="btnViderResidence" Content="VIDER" Margin="4,0"
                                 Visibility="Collapsed" IsEnabled="False"
                                 ToolTip="Effacer immédiatement le quartier et la ville enregistrés."
                                 Click="btnViderResidence_Click"/>
-                    </StackPanel>
-                    <StackPanel x:Name="stpPersAperv1" Grid.Row="2" Margin="0,4"
-                                Orientation="Horizontal" IsEnabled="False">
-                        <TextBlock Text="1ère personne — Nom *" Foreground="White" VerticalAlignment="Center" Margin="4"/>
-                        <TextBox x:Name="tbxPersPrevNom" Margin="4" Padding="5" MinWidth="150"
+
+                        </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="bdrPersons" Grid.Row="2" Margin="0,4" Padding="8" CornerRadius="6"
+                            Visibility="Collapsed"
+                            Background="{DynamicResource ThemeContentCardBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Personnes à prévenir " FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeHeadingBrush}" TextDecorations="Underline" Margin="0,2,0,4"/>
+                        <StackPanel x:Name="stpPersAperv1" Margin="20,4,0,4" Orientation="Horizontal" IsEnabled="False">
+                            <TextBlock Text="1ère personne — Nom *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxPersPrevNom" Margin="4" Padding="5" MinWidth="150"
                                  TextChanged="AgentFields_TextChanged"/>
-                        <TextBlock Text="Contact *" Foreground="White" VerticalAlignment="Center" Margin="4"/>
-                        <TextBox x:Name="tbxPersPrevContact" Margin="4" Padding="5" MinWidth="150"
+                            <TextBlock Text="Contact *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxPersPrevContact" Margin="4" Padding="5" MinWidth="150"
                                  TextChanged="AgentFields_TextChanged"/>
-                        <TextBlock Text="Relation *" Foreground="White" VerticalAlignment="Center" Margin="4"/>
-                        <TextBox x:Name="tbxPersPrevRelation" Margin="4" Padding="5" MinWidth="150"
+                            <TextBlock Text="Relation avec l'agent *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxPersPrevRelation" Margin="4" Padding="5" MinWidth="150"
                                  TextChanged="AgentFields_TextChanged"/>
-                        <Button x:Name="btnValidPers1" Content="Enregistrer" Margin="10,0,4,2"
-                                Background="#FF022300" Visibility="Collapsed" IsEnabled="False"/>
-                        <Button x:Name="btnViderPers1" Content="VIDER" Margin="4,0"
+                            <Button x:Name="btnValidPers1" Content="Enregistrer" Margin="10,0,4,2"
+                                Style="{StaticResource ContactSaveButtonStyle}" Visibility="Collapsed" IsEnabled="False"/>
+                            <Button x:Name="btnViderPers1" Content="VIDER" Margin="4,0"
                                 Visibility="Collapsed" IsEnabled="False"
                                 ToolTip="Effacer la première personne et la deuxième, qui en dépend."
                                 Click="btnViderPers1_Click"/>
-                    </StackPanel>
-                    <StackPanel x:Name="stpPersAperv2" Grid.Row="3" Margin="0,4"
+                        </StackPanel>
+                        <StackPanel x:Name="stpPersAperv2" Margin="20,4,0,4"
                                 Orientation="Horizontal" IsEnabled="False">
-                        <TextBlock Text="2ème personne — Nom *" Foreground="White" VerticalAlignment="Center" Margin="4"/>
-                        <TextBox x:Name="tbxPersPrevNom2" Margin="4" Padding="5" MinWidth="150"
+                            <TextBlock Text="2ème personne — Nom *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxPersPrevNom2" Margin="4" Padding="5" MinWidth="150"
                                  TextChanged="AgentFields_TextChanged"/>
-                        <TextBlock Text="Contact *" Foreground="White" VerticalAlignment="Center" Margin="4"/>
-                        <TextBox x:Name="tbxPersPrevContact2" Margin="4" Padding="5" MinWidth="150"
+                            <TextBlock Text="Contact *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxPersPrevContact2" Margin="4" Padding="5" MinWidth="150"
                                  TextChanged="AgentFields_TextChanged"/>
-                        <TextBlock Text="Relation *" Foreground="White" VerticalAlignment="Center" Margin="4"/>
-                        <TextBox x:Name="tbxPersPrevRelation2" Padding="5" MinWidth="150" Margin="4"
+                            <TextBlock Text="Relation avec l'agent *" Foreground="{DynamicResource ThemeInkBrush}" VerticalAlignment="Center" Margin="4"/>
+                            <TextBox x:Name="tbxPersPrevRelation2" Padding="5" MinWidth="150" Margin="4"
                                  TextChanged="AgentFields_TextChanged"/>
-                        <Button x:Name="btnValidPers2" Content="Enregistrer" Margin="10,0,4,2"
-                                Background="#FF022300" Visibility="Collapsed" IsEnabled="False"/>
-                        <Button x:Name="btnViderPers2" Content="VIDER" Margin="4,0"
+                            <Button x:Name="btnValidPers2" Content="Enregistrer" Margin="10,0,4,2"
+                                Style="{StaticResource ContactSaveButtonStyle}" Visibility="Collapsed" IsEnabled="False"/>
+                            <Button x:Name="btnViderPers2" Content="VIDER" Margin="4,0"
                                 Visibility="Collapsed" IsEnabled="False"
                                 ToolTip="Effacer immédiatement la deuxième personne enregistrée."
                                 Click="btnViderPers2_Click"/>
+                        </StackPanel>
+
                     </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
-            <DataGrid x:Name="DgPersonnes" Grid.Row="1" AutoGenerateColumns="True"
+            <DockPanel Grid.Row="1" LastChildFill="True">
+                <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,6,0,4">
+                    <TextBlock Text="Liste des agents" Foreground="{DynamicResource ThemeInkBrush}" FontWeight="SemiBold"
+                               VerticalAlignment="Center" DockPanel.Dock="Left" Margin="4,0"/>
+                    <StackPanel x:Name="stpExportProgress" Orientation="Horizontal" DockPanel.Dock="Right"
+                                VerticalAlignment="Center" Margin="4,0" Visibility="Collapsed">
+                        <Ellipse Width="22" Height="22" Stroke="{DynamicResource ThemeAccentBrush}"
+                                 StrokeThickness="4" StrokeDashArray="2,2"
+                                 RenderTransformOrigin="0.5,0.5" Margin="0,0,6,0">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform x:Name="ExportProgressRotation"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <TextBlock Text="Export..." Foreground="{DynamicResource ThemeInkBrush}"
+                                   VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <Button x:Name="btnExportExcel" Content="EXPORTER EXCEL" MinWidth="145" Padding="10,5"
+                            DockPanel.Dock="Right" Margin="4"
+                            Background="{DynamicResource ThemeSuccessButtonBrush}"
+                            Foreground="{DynamicResource ThemeSuccessButtonTextBrush}"
+                            BorderBrush="{DynamicResource ThemeBorderBrush}"/>
+                </DockPanel>
+            <DataGrid x:Name="DgPersonnes" AutoGenerateColumns="True"
                       IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single"
+                      Background="{DynamicResource ThemeCardBrush}"
+                      Foreground="{DynamicResource ThemeInkBrush}"
+                      RowBackground="{DynamicResource ThemeRowBrush}"
+                      AlternatingRowBackground="{DynamicResource ThemeAlternateRowBrush}"
+                      BorderBrush="{DynamicResource ThemeBorderBrush}"
+                      HorizontalGridLinesBrush="{DynamicResource ThemeBorderBrush}"
+                      VerticalGridLinesBrush="{DynamicResource ThemeBorderBrush}"
+                      EnableColumnVirtualization="True"
+                      EnableRowVirtualization="True"
+                      MouseDoubleClick="DgPersonnes_MouseDoubleClick"
                       SelectionChanged="DgPersonnes_SelectionChanged"/>
+            </DockPanel>
         </Grid>
     </Grid>
 </UserControl>

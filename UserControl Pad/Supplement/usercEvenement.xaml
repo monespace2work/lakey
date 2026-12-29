@@ -38,6 +38,9 @@
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0">
                             <TextBlock x:Name="tblNbEvent" Text=" Nombre d'événements en attente de résolution : " Background="#FF00170C" Foreground="LightSkyBlue" Margin="5,0,0,0" HorizontalAlignment="Center" />
+                            <Expander x:Name="expList" Header="Liste des événements" IsExpanded="False" Margin="10"
+                                      Foreground="{DynamicResource ThemeInkBrush}">
+                            </Expander>
                             <DataGrid x:Name="DgEvent" AutoGenerateColumns="True" />
                         </StackPanel>
                     </Grid>

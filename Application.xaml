@@ -27,6 +27,10 @@ ShutdownMode="OnMainWindowClose">
         <SolidColorBrush x:Key="ThemeSuccessButtonTextBrush" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="ThemeActionSuccessBrush" Color="#22C55E"/>
         <SolidColorBrush x:Key="ThemeActionSuccessTextBrush" Color="#052E16"/>
+        <SolidColorBrush x:Key="ThemeContactSaveBrush" Color="#22C55E"/>
+        <SolidColorBrush x:Key="ThemeContactSaveTextBrush" Color="#052E16"/>
+        <SolidColorBrush x:Key="ThemeContactSaveBorderBrush" Color="#16803A"/>
+        <SolidColorBrush x:Key="ThemeContactSaveHoverBrush" Color="#16A34A"/>
         <SolidColorBrush x:Key="ThemeActionDangerBrush" Color="#B42332"/>
         <SolidColorBrush x:Key="ThemeActionDangerTextBrush" Color="#FFF1F2"/>
         <SolidColorBrush x:Key="ThemeActionWarningBrush" Color="#FBBF24"/>

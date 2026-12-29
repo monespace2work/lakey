@@ -140,6 +140,7 @@ Public Class usercRappel
 
     Private Sub DgRappels_MouseDoubleClick(sender As Object, e As MouseButtonEventArgs) Handles DgRappels.MouseDoubleClick
         Dim rowView As DataRowView = TryCast(DgRappels.CurrentItem, DataRowView)
+        expEditor.IsExpanded = True
         LoadRowItems(rowView)
     End Sub
     Sub LoadRowItems(rowView As DataRowView)

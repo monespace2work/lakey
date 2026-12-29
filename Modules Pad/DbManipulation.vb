@@ -1039,22 +1039,15 @@ Module DbManipulation
     End Function
     Public Function AgeMax(Optional MyConxStr As String = "Data Source=C:\LkyRess\ManA.sqlite;Version=3;") As Decimal
         AgeMax = 0
-        Dim MyString As String
-        MyString = "select format(DateNaiss) as DateNaiss"
-        MyString += " FROM agents "
-        MyString += " WHERE Actif=1 order by DateNaiss limit 1 "
+        Dim MyString As String = "SELECT max((strftime('%Y','now') - strftime('%Y',a.DateNaiss))) FROM agents a WHERE a.Actif=1"
         Try
             Using iconexion As New SQLiteConnection(ResolveMainDatabaseConnectionString(MyConxStr, False))
                 iconexion.Open()
                 Using icmd As New SQLiteCommand(MyString, iconexion)
-                    Dim iReader As SQLiteDataReader = icmd.ExecuteReader
-
-                    While iReader.Read
-                        If Not IsDBNull(iReader(0)) Then
-                            Dim idate As Date = Convert.ToDateTime(iReader(0))
-                            AgeMax = Today.Year - idate.Year
-                        End If
-                    End While
+                    Dim result As Object = icmd.ExecuteScalar()
+                    If result IsNot Nothing AndAlso Not Convert.IsDBNull(result) Then
+                        AgeMax = Convert.ToDecimal(result)
+                    End If
                 End Using
             End Using
         Catch ex As Exception
@@ -1066,22 +1059,15 @@ Module DbManipulation
     End Function
     Public Function AgeMin(Optional MyConxStr As String = "Data Source=C:\LkyRess\ManA.sqlite;Version=3;") As Decimal
         AgeMin = 0
-        Dim MyString As String
-        MyString = "select format(DateNaiss) as DateNaiss"
-        MyString += " FROM agents "
-        MyString += " WHERE Actif=1 order by DateNaiss desc limit 1 "
+        Dim MyString As String = "SELECT min((strftime('%Y','now') - strftime('%Y',a.DateNaiss))) FROM agents a WHERE a.Actif=1"
         Try
             Using iconexion As New SQLiteConnection(ResolveMainDatabaseConnectionString(MyConxStr, False))
                 iconexion.Open()
                 Using icmd As New SQLiteCommand(MyString, iconexion)
-                    Dim iReader As SQLiteDataReader = icmd.ExecuteReader
-
-                    While iReader.Read
-                        If Not IsDBNull(iReader(0)) Then
-                            Dim idate As Date = Convert.ToDateTime(iReader(0))
-                            AgeMin = Today.Year - idate.Year
-                        End If
-                    End While
+                    Dim result As Object = icmd.ExecuteScalar()
+                    If result IsNot Nothing AndAlso Not Convert.IsDBNull(result) Then
+                        AgeMin = Convert.ToDecimal(result)
+                    End If
                 End Using
             End Using
         Catch ex As Exception
@@ -1093,29 +1079,14 @@ Module DbManipulation
     End Function
     Public Function AgeMoyAactif(Optional MyConxStr As String = "Data Source=C:\LkyRess\ManA.sqlite;Version=3;") As Decimal
         AgeMoyAactif = 0
-        Dim MyString As String
-        MyString = "select format(DateNaiss) as DateNaiss"
-        MyString += " FROM agents "
-        MyString += " WHERE Actif=1 "
+        Dim MyString As String = "SELECT cast(avg(cast((strftime('%Y','now') - strftime('%Y',a.DateNaiss)) as integer)) as integer) FROM agents a WHERE a.Actif=1"
         Try
             Using iconexion As New SQLiteConnection(ResolveMainDatabaseConnectionString(MyConxStr, False))
                 iconexion.Open()
                 Using icmd As New SQLiteCommand(MyString, iconexion)
-                    Dim iReader As SQLiteDataReader = icmd.ExecuteReader
-                    Dim NbElmt As Integer = 0
-                    Dim Tages As Integer = 0
-                    While iReader.Read
-                        If Not IsDBNull(iReader(0)) Then
-                            Dim idate As Date = Convert.ToDateTime(iReader(0))
-                            'MsgBox()
-                            Tages += (Today.Year - idate.Year)
-                            NbElmt += 1
-                        End If
-                    End While
-                    If NbElmt > 0 Then
-                        AgeMoyAactif = Tages / NbElmt
-                    Else
-                        AgeMoyAactif = 0
+                    Dim result As Object = icmd.ExecuteScalar()
+                    If result IsNot Nothing AndAlso Not Convert.IsDBNull(result) Then
+                        AgeMoyAactif = Convert.ToDecimal(result)
                     End If
                 End Using
             End Using
@@ -1670,11 +1641,11 @@ Module DbManipulation
         If StatAgent <> "" Then StatAgent &= Environment.NewLine & "----"
         StatAgent &= ListePosteActuel(iConxStr)
         If StatAgent <> "" Then StatAgent &= Environment.NewLine & "----"
-        iText = MyStatValStr("SELECT min( cast ((julianday('now') -julianday(a.DateNaiss))/365.25 as integer) ) from agents a where a.Actif=1", iConxStr)
+        iText = MyStatValStr("SELECT min((strftime('%Y', 'now')- strftime('%Y', a.DateNaiss))) from agents a where a.Actif=1", iConxStr)
         If iText <> "" Then StatAgent &= Environment.NewLine & "Age Min : " & iText
-        iText = MyStatValStr("SELECT cast ( avg( cast ((julianday('now') -julianday(a.DateNaiss))/365.25 as integer) ) as integer) from agents a where a.Actif=1", iConxStr)
+        iText = MyStatValStr("SELECT cast ( avg( cast ((strftime('%Y', 'now')- strftime('%Y', a.DateNaiss)) as integer) ) as integer) from agents a where a.Actif=1", iConxStr)
         If iText <> "" Then StatAgent &= Environment.NewLine & "Age Moy : " & iText
-        iText = MyStatValStr("SELECT Max( cast ((julianday('now') -julianday(a.DateNaiss))/365.25 as integer) ) from agents a where a.Actif=1", iConxStr)
+        iText = MyStatValStr("SELECT max((strftime('%Y', 'now')- strftime('%Y', a.DateNaiss))) from agents a where a.Actif=1", iConxStr)
         If iText <> "" Then StatAgent &= Environment.NewLine & "Age Max : " & iText
 
     End Function
@@ -1760,7 +1731,7 @@ Module DbManipulation
     End Function
     Public Function ResumeAgentActif(NomAgent As String) As String
         Dim iText As String = ""
-        Dim iStr As String = "select a.NomPrenoms,a.Contacts,af.SiteAffect,n.IdNature,c.FinContr,a.Sexe,a.Fonction, cast((julianday('now')-julianday(a.DateNaiss))/365.25 as integer) as age, cast((julianday('now')-julianday(c.DebutContr))/30.44 as integer) as anciennete, "
+        Dim iStr As String = "select a.NomPrenoms,a.Contacts,af.SiteAffect,n.IdNature,c.FinContr,a.Sexe,a.Fonction, (strftime('%Y','now') - strftime('%Y',a.DateNaiss)) as age, cast((julianday('now')-julianday(c.DebutContr))/30.44 as integer) as anciennete, "
         iStr += " a.DateEntree,a.VilleResidence,a.Quartier "
         iStr += " from ((agents a join contratstbl c on a.NumMatr=c.NomPrenoms) join affectation af on af.AgentAffect=a.NomPrenoms) join contratsnature n on n.NatureContr=c.NaturContr   "
         iStr += " where a.Actif and c.FinContr>= date() and af.FinAffect>date() "

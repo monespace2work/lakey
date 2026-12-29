@@ -443,10 +443,10 @@ E:\iclones\lakey\bin\x64\Debug\System.Buffers.xml
 E:\iclones\lakey\bin\x64\Debug\System.Memory.xml
 E:\iclones\lakey\bin\x64\Debug\System.Numerics.Vectors.xml
 E:\iclones\lakey\bin\x64\Debug\System.Runtime.CompilerServices.Unsafe.xml
-E:\iclones\lakey\obj\x64\Debug\Lakey.vbproj.AssemblyReference.cache
 E:\iclones\lakey\obj\x64\Debug\Lakey.exe.config
 E:\iclones\lakey\obj\x64\Debug\Forms Pad\AnniversaireNotice.baml
 E:\iclones\lakey\obj\x64\Debug\HelpWindow.baml
+E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercPersonnesPrevenir.baml
 E:\iclones\lakey\obj\x64\Debug\UserControl Pad\usercAnniversaires.baml
 E:\iclones\lakey\obj\x64\Debug\Forms Pad\ReseauSelect.g.vb
 E:\iclones\lakey\obj\x64\Debug\Forms Pad\TempMsg.g.vb
@@ -485,6 +485,7 @@ E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercEvenement.g.vb
 E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercMemo.g.vb
 E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercNBanque.g.vb
 E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercNCNSS.g.vb
+E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercPersonnesPrevenir.g.vb
 E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercRappel.g.vb
 E:\iclones\lakey\obj\x64\Debug\UserControl Pad\usercAgents.g.vb
 E:\iclones\lakey\obj\x64\Debug\UserControl Pad\usercAnniversaires.g.vb
@@ -554,5 +555,4 @@ E:\iclones\lakey\obj\x64\Debug\Lakey.vbproj.CopyComplete
 E:\iclones\lakey\obj\x64\Debug\Lakey.exe
 E:\iclones\lakey\obj\x64\Debug\Lakey.xml
 E:\iclones\lakey\obj\x64\Debug\Lakey.pdb
-E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercPersonnesPrevenir.baml
-E:\iclones\lakey\obj\x64\Debug\UserControl Pad\Supplement\usercPersonnesPrevenir.g.vb
+E:\iclones\lakey\obj\x64\Debug\Lakey.vbproj.AssemblyReference.cache

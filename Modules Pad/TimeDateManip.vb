@@ -98,10 +98,14 @@
         End If
         finDeSemaine = dateval
     End Function
+    Public Function AgeInYears(ByVal DateNaissance As Date) As Integer
+        If DateNaissance = Date.MinValue Then Return 0
+        Return Today.Year - DateNaissance.Year
+    End Function
     Public Function FinEmbaucheCalcule(ByVal DateNaissance As Date) As Date
         Dim MyDate As Date = CDate("31/12/" & (DateCreationSociete.Year + 99))
         Dim AnneeActuel As Integer = CInt(Today.Year)
-        Dim AgeActuel As Integer = CInt(Today.Year) - CInt(DateNaissance.Year)
+        Dim AgeActuel As Integer = AgeInYears(DateNaissance)
         Dim AnneeRetraite As Integer = CInt(Today.Year) + (AgeRetraite - AgeActuel)
         'MsgBox(AnneeRetraite)
         If MyDate.Year >= AnneeRetraite Then

@@ -628,6 +628,10 @@ Class MainWindow
             SetThemeColor("ThemeSuccessButtonTextBrush", "#FFFFFF")
             SetThemeColor("ThemeActionSuccessBrush", "#22C55E")
             SetThemeColor("ThemeActionSuccessTextBrush", "#052E16")
+            SetThemeColor("ThemeContactSaveBrush", "#22C55E")
+            SetThemeColor("ThemeContactSaveTextBrush", "#052E16")
+            SetThemeColor("ThemeContactSaveBorderBrush", "#16803A")
+            SetThemeColor("ThemeContactSaveHoverBrush", "#16A34A")
             SetThemeColor("ThemeActionDangerBrush", "#B42332")
             SetThemeColor("ThemeActionDangerTextBrush", "#FFF1F2")
             SetThemeColor("ThemeActionWarningBrush", "#FBBF24")
@@ -732,6 +736,10 @@ Class MainWindow
             SetThemeColor("ThemeSuccessButtonTextBrush", "#164B2C")
             SetThemeColor("ThemeActionSuccessBrush", "#004700")
             SetThemeColor("ThemeActionSuccessTextBrush", "#FFFFFF")
+            SetThemeColor("ThemeContactSaveBrush", "#146C43")
+            SetThemeColor("ThemeContactSaveTextBrush", "#FFFFFF")
+            SetThemeColor("ThemeContactSaveBorderBrush", "#0B4F31")
+            SetThemeColor("ThemeContactSaveHoverBrush", "#0F5A37")
             SetThemeColor("ThemeActionDangerBrush", "#700101")
             SetThemeColor("ThemeActionDangerTextBrush", "#FFFFFF")
             SetThemeColor("ThemeActionWarningBrush", "#614F00")
@@ -801,9 +809,6 @@ Class MainWindow
     End Sub
 
     Private Sub SetThemeColor(resourceKey As String, colorValue As String)
-        If Not System.Windows.Application.Current.Resources.Contains(resourceKey) Then
-            Throw New InvalidOperationException("Ressource de thème introuvable : " & resourceKey)
-        End If
         Dim themeColor = CType(ColorConverter.ConvertFromString(colorValue), Color)
         System.Windows.Application.Current.Resources(resourceKey) = New SolidColorBrush(themeColor)
     End Sub

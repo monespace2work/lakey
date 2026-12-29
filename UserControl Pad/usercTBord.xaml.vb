@@ -289,7 +289,7 @@ Public Class usercTBord
     Sub LoadTtrancheAgeAgent()
         Try
             Dim iDt As New DataTable
-            Dim iStr As String = "SELECT (strftime('%Y','now') -strftime('%Y',a.DateNaiss)) age from agents a where a.Actif=1 order by age "
+            Dim iStr As String = "SELECT (strftime('%Y','now') - strftime('%Y',a.DateNaiss)) age from agents a where a.Actif=1 order by age "
             'iStr += " where  s.Actif=1 and a.FinAffect>=date() and  s.Client not like '%g2s%' " ' c.FinContr<='" & FinDuMois(Today).AddDays(15).ToString("yyyy-MM-dd") & "' and a.actif=1"
             'iStr += " group by s.Client  order by NbAgent desc"
             iDt.Columns.Add("Age")

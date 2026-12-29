@@ -41,6 +41,7 @@ Public Class usercMemo
     End Sub
     Private Sub DgMemo_MouseDoubleClick(sender As Object, e As MouseButtonEventArgs) Handles DgMemo.MouseDoubleClick
         Dim rowView As DataRowView = TryCast(DgMemo.CurrentItem, DataRowView)
+        expEditor.IsExpanded = True
         LoadRowItems(rowView)
 
     End Sub
