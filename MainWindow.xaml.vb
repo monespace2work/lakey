@@ -439,6 +439,7 @@ Class MainWindow
         lastCentralContent = currentContent
 
         Dim keepHeaderVisible =
+            TypeOf cctrlCentral.Content Is usercTBord OrElse
             TypeOf cctrlCentral.Content Is usercAgentsAbsences OrElse
             TypeOf cctrlCentral.Content Is usercAgentsAffectation OrElse
             TypeOf cctrlCentral.Content Is usercAgentsConges OrElse

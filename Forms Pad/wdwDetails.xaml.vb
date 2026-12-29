@@ -8,7 +8,15 @@
         Me.Title = Titre
         tbkTitre.Text = Titre
         tbkSousTitre.Text = SsTitre
-        usrcCentralD.Content = iUserC
+        If TypeOf iUserC Is usercTBord Then
+            ' Le ScrollViewer mesure son contenu verticalement sans limite et
+            ' empêche les lignes étoilées du tableau de bord de se répartir.
+            svDetails.Visibility = Visibility.Collapsed
+            cntDashboard.Content = iUserC
+            cntDashboard.Visibility = Visibility.Visible
+        Else
+            usrcCentralD.Content = iUserC
+        End If
 
         Dim iMain = Application.Current.MainWindow
         Me.Width = CInt(My.Computer.Screen.Bounds.Width * 0.6)

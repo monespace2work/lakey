@@ -16,8 +16,11 @@
             <TextBlock x:Name="tbkTitre" Text="TITRE" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" Foreground="White"/>
             <TextBlock x:Name="tbkSousTitre" Text="Sous Titre" HorizontalAlignment="Center" Foreground="#FFC6FFDB"/>
         </StackPanel>
-        <ScrollViewer Grid.Row="1" Background="#FF1A1F38" VerticalScrollBarVisibility="Auto" CanContentScroll="True">
-                <UserControl x:Name="usrcCentralD"/>
-        </ScrollViewer>
+        <Grid Grid.Row="1" Background="#FF1A1F38">
+            <ScrollViewer x:Name="svDetails" VerticalScrollBarVisibility="Auto" CanContentScroll="True">
+                <ContentControl x:Name="usrcCentralD"/>
+            </ScrollViewer>
+            <ContentControl x:Name="cntDashboard" Visibility="Collapsed"/>
+        </Grid>
     </Grid>
 </Window>
