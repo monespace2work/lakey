@@ -196,8 +196,33 @@ Class MainWindow
         Return Nothing
     End Function
 
+    Private leftPreference As Boolean?
+    Private rightPreference As Boolean?
+
+    Private Sub Shell_SizeChanged(sender As Object, e As SizeChangedEventArgs)
+        Dim available = e.NewSize.Width
+        If available <= 0 Then Return
+        Dim compact = available < 1220
+        SetLeftPanel(If(leftPreference, available < 1050))
+        SetRightPanel(If(rightPreference, available < 1340))
+        bdrColonneCentre.Padding = New Thickness(If(compact, 4, 10))
+
+        searchRow.Height = New GridLength(If(compact, 132, 106))
+        For Each panel As DockPanel In {searchPlanning, searchAgent, searchContract}
+            DockPanel.SetDock(panel, If(compact, Dock.Top, Dock.Left))
+            DockPanel.SetDock(panel.Children(0), If(compact, Dock.Left, Dock.Top))
+            panel.Width = If(compact, Double.NaN, 132.0)
+            panel.Margin = If(compact, New Thickness(0, 0, 0, 4), New Thickness(0, 0, 8, 0))
+        Next
+    End Sub
+
     Private Sub btnToggleLeftPanel_Click(sender As Object, e As RoutedEventArgs)
-        isLeftPanelCollapsed = Not isLeftPanelCollapsed
+        LeftPreference = Not isLeftPanelCollapsed
+        SetLeftPanel(LeftPreference.Value)
+    End Sub
+
+    Private Sub SetLeftPanel(collapsed As Boolean)
+        isLeftPanelCollapsed = collapsed
         If isLeftPanelCollapsed Then
             colLeftPanel.MinWidth = 42
             colLeftPanel.Width = New GridLength(42)
@@ -218,7 +243,12 @@ Class MainWindow
     End Sub
 
     Private Sub btnToggleRightPanel_Click(sender As Object, e As RoutedEventArgs)
-        isRightPanelCollapsed = Not isRightPanelCollapsed
+        RightPreference = Not isRightPanelCollapsed
+        SetRightPanel(RightPreference.Value)
+    End Sub
+
+    Private Sub SetRightPanel(collapsed As Boolean)
+        isRightPanelCollapsed = collapsed
         If isRightPanelCollapsed Then
             colRightPanel.MinWidth = 42
             colRightPanel.Width = New GridLength(42)
@@ -1869,21 +1899,21 @@ Class MainWindow
         BtnAgentSearch.SelectAll()
         maj()
         dgAgent.ItemsSource = LoadDataTable("SELECT a.AgentAffect,a.SiteAffect,ag.Contacts,ag.NumMatr from affectation a join agents ag on ag.NomPrenoms=a.AgentAffect where a.FinAffect>=date() and (a.AgentAffect like '%" & Apost(BtnAgentSearch.Text) & "%' or a.SiteAffect like '%" & Apost(BtnAgentSearch.Text) & "%' )order by a.SiteAffect, a.AgentAffect", LocalConnxStr).DefaultView
-        lblAgentSearch.Content = "Agents N=" & dgAgent.Items.Count
+        lblAgentSearch.Content = "Agents · " & dgAgent.Items.Count
     End Sub
 
     Private Sub SubmitBtnContratSearch() Handles BtnContratSearch.SearchRequested
         BtnContratSearch.SelectAll()
         maj()
         dgContrat.ItemsSource = LoadDataTable("SELECT ag.NomPrenoms,date(c.DebutContr),date(c.FinContr),n.IdNature from contratstbl c join agents ag on ag.NumMatr=c.NomPrenoms join contratsnature n on n.NatureContr=c.NaturContr where c.FinContr>=date() and (ag.NomPrenoms like '%" & Apost(BtnContratSearch.Text) & "%' or n.IdNature like '%" & Apost(BtnContratSearch.Text) & "%' )order by ag.NomPrenoms,c.DebutContr desc", LocalConnxStr).DefaultView
-        lblContratSearch.Content = "Contrat N=" & dgContrat.Items.Count
+        lblContratSearch.Content = "Contrats · " & dgContrat.Items.Count
     End Sub
 
     Private Sub SubmitBtnPlanningSearch() Handles BtnPlanningSearch.SearchRequested
         BtnPlanningSearch.SelectAll()
         maj()
         dgPlanning.ItemsSource = LoadDataTable("SELECT p.Agent, po.Designation from planposte p join postes po on p.Poste=po.Code where p.DatePlan=date() and (p.Agent like '%" & Apost(BtnPlanningSearch.Text) & "%' or po.Designation like '%" & Apost(BtnPlanningSearch.Text) & "%' ) order by p.Agent,po.Designation", LocalConnxStr).DefaultView
-        lblPlanningSearch.Content = "En poste N=" & dgPlanning.Items.Count
+        lblPlanningSearch.Content = "En poste · " & dgPlanning.Items.Count
     End Sub
 
     Private Sub cmiResume_Click(sender As Object, e As RoutedEventArgs) Handles cmiResume.Click

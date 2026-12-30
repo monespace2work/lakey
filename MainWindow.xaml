@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Lakey"
         mc:Ignorable="d"
-        Title="Lakey" Height="850" Width="1440" MinHeight="620" MinWidth="980" WindowStartupLocation="CenterScreen" WindowState="Maximized" Loaded="Window_Loaded" PreviewKeyDown="Window_KeyDown" Background="{DynamicResource ThemeSurfaceBrush}" FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True" Icon="/Lakey;component/MyIco.ico">
+        Title="Lakey" Height="850" Width="1440" MinHeight="620" MinWidth="760" WindowStartupLocation="CenterScreen" WindowState="Maximized" Loaded="Window_Loaded" PreviewKeyDown="Window_KeyDown" Background="{DynamicResource ThemeSurfaceBrush}" FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True" Icon="/Lakey;component/MyIco.ico">
     <Window.Resources>
         <Style TargetType="{x:Type ToolTip}">
             <Setter Property="Background" Value="{DynamicResource ThemeToolTipBrush}"/>
@@ -138,17 +138,17 @@
         </Style>
     </Window.Resources>
     <Grid>
-        <Grid Background="{DynamicResource ThemeSurfaceBrush}">
+        <Grid SizeChanged="Shell_SizeChanged" Background="{DynamicResource ThemeSurfaceBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="190" MinWidth="165" MaxWidth="230"/>
                 <ColumnDefinition Width="245" MinWidth="210" MaxWidth="300"/>
-                <ColumnDefinition Width="*" MinWidth="420"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" MinHeight="34"/>
                 <RowDefinition Height="Auto" MinHeight="112"/>
-                <RowDefinition Height="*" MinHeight="250"/>
-                <RowDefinition Height="88" MinHeight="82" MaxHeight="115"/>
+                <RowDefinition Height="*" MinHeight="185"/>
+            <RowDefinition x:Name="searchRow" Height="106"/>
             </Grid.RowDefinitions>
             <Border x:Name="bdrEntete" Background="{DynamicResource ThemeCardBrush}" Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="3" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0,0,0,1" CornerRadius="0">
                 <Menu >
@@ -220,7 +220,7 @@
                 <StackPanel >
                     <Border x:Name="bdrEnTete001" >
                         <Grid>
-                            <StackPanel   Orientation="Horizontal" HorizontalAlignment="Right" MinHeight="35">
+                        <WrapPanel HorizontalAlignment="Right" MinHeight="35">
                                 <Button x:Name="btnBirthdayIndicator" Visibility="Collapsed"
                                         Margin="6,0" Padding="10,4" MinWidth="155" MinHeight="40"
                                         VerticalAlignment="Center" Background="#FFC62828"
@@ -242,7 +242,7 @@
                                         </Border>
                                     </StackPanel>
                                 </Button>
-                                <TextBlock x:Name="tbkSteName" Text="Ma Société" Margin="5,0" VerticalAlignment="Center" FontSize="16" TextDecorations="{x:Null}" Foreground="{DynamicResource ThemeHeaderTextBrush}" Background="#7F000000" Padding="5,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="tbkSteName" Text="Ma Société" Margin="5,0" VerticalAlignment="Center" FontSize="16" TextDecorations="{x:Null}" Foreground="{DynamicResource ThemeHeaderTextBrush}" Background="#7F000000" Padding="5,0" MaxWidth="340" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                 <TextBlock x:Name="tbModeConnexion" Text="MODE LOCAL" Visibility="Collapsed"
                                            Margin="5,0" Padding="7,4" VerticalAlignment="Center"
                                            Background="#FFFFD166" Foreground="#FF5B2100" FontWeight="Bold"
@@ -254,7 +254,7 @@
                                 <Image x:Name="imgLoogo"  Source="MyIco.png" MaxHeight="30" MinHeight="20" Margin="0,0,5,0" />
                                 <Image x:Name="imgHorsConnex"  Source="hors_connexion2.png" Width="25" Margin="0,0,5,0"
                                        ToolTip="Mode local : les modifications ne sont pas synchronisées automatiquement"/>
-                            </StackPanel>
+                        </WrapPanel>
                         </Grid>
                     </Border>
                     <Border Background="{DynamicResource ThemeNavyBrush}" CornerRadius="5" Padding="4">
@@ -323,7 +323,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="colLeftPanel" Width="230" MinWidth="210" MaxWidth="240"/>
                     <ColumnDefinition x:Name="colRightPanel" Width="245" MinWidth="210" MaxWidth="300"/>
-                    <ColumnDefinition Width="*" MinWidth="420"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Grid.Column="0">
                 <Border x:Name="bdrColonneGauche" Background="{DynamicResource ThemeHeaderBrush}" Padding="8,10" BorderBrush="{DynamicResource ThemeNavyBrush}" BorderThickness="0,0,1,0" CornerRadius="0">
@@ -395,7 +395,8 @@
                 </ScrollViewer>
 
             </Border>
-            <Border x:Name="bdrColonneDroit" Background="{DynamicResource ThemeCardBrush}" Grid.Column="1" Padding="10" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1,0,1,0" CornerRadius="0">
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <Border x:Name="bdrColonneDroit" Background="{DynamicResource ThemeCardBrush}" Padding="10" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1,0,1,0" CornerRadius="0">
                 <StackPanel>
                     <Button x:Name="btnToggleRightPanel"
                             Content="◀"
@@ -488,6 +489,7 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
+            </ScrollViewer>
             </Grid>
             <Border x:Name="bdrBasPage" Background="{DynamicResource ThemeNavyBrush}" Grid.Column="0" Grid.Row="3" Grid.ColumnSpan="3" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0,1,0,0" Padding="6" CornerRadius="0">
                 <Grid>
@@ -496,17 +498,13 @@
                         <ColumnDefinition/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="1" Background="{DynamicResource ThemeSearchAgentBrush}" BorderBrush="{DynamicResource ThemeSearchLabelBrush}" BorderThickness="1" Padding="3" Margin="3" CornerRadius="5">
-                        <Grid >
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition MaxWidth="110"/>
-                                <ColumnDefinition/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <Label x:Name="lblAgentSearch" Content="Agents" FontSize="12" FontWeight="Bold" Margin="1,0,0,2" Padding="4,1" Background="{DynamicResource ThemeSearchTitleBrush}" Foreground="{DynamicResource ThemeSearchLabelBrush}"/>
+                    <Border Grid.Column="1" Background="{DynamicResource ThemeSearchAgentBrush}" BorderBrush="{DynamicResource ThemeSearchLabelBrush}" BorderThickness="0" Padding="6" Margin="4" CornerRadius="9">
+                    <DockPanel>
+                        <DockPanel x:Name="searchAgent" Margin="0,0,6,0">
+                                <Label VerticalAlignment="Center" x:Name="lblAgentSearch" Content="Agents" FontSize="12" FontWeight="SemiBold" Margin="1,0,0,2" Padding="4,1" Background="Transparent" Foreground="{DynamicResource ThemeSearchLabelBrush}"/>
                                 <local:SearchBox x:Name="BtnAgentSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
-                            </StackPanel>
-                            <DataGrid x:Name="dgAgent" Grid.Column="1" AutoGenerateColumns="True" Background="{DynamicResource ThemeCardBrush}" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}">
+                            </DockPanel>
+                            <DataGrid x:Name="dgAgent" RowHeight="28" BorderThickness="0" IsReadOnly="True" AutoGenerateColumns="True" Background="{DynamicResource ThemeCardBrush}" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}">
                                 <DataGrid.ContextMenu>
                                     <ContextMenu>
                                         <MenuItem Header="Resumé" Name="cmiResume" />
@@ -518,19 +516,15 @@
                                 </DataGrid.ContextMenu>
 
                             </DataGrid>
-                        </Grid>
+                    </DockPanel>
                     </Border>
-                    <Border Grid.Column="2" Background="{DynamicResource ThemeSearchContractBrush}" BorderBrush="{DynamicResource ThemeSearchLabelBrush}" BorderThickness="1" Padding="3" Margin="3" CornerRadius="5">
-                        <Grid >
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition MaxWidth="110"/>
-                                <ColumnDefinition/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <Label x:Name="lblContratSearch"  Content="Contrats" FontSize="12" FontWeight="Bold" Margin="1,0,0,2" Padding="4,1" Background="{DynamicResource ThemeSearchTitleBrush}" Foreground="{DynamicResource ThemeSearchLabelBrush}"/>
+                    <Border Grid.Column="2" Background="{DynamicResource ThemeSearchContractBrush}" BorderBrush="{DynamicResource ThemeSearchLabelBrush}" BorderThickness="0" Padding="6" Margin="4" CornerRadius="9">
+                    <DockPanel>
+                        <DockPanel x:Name="searchContract" Margin="0,0,6,0">
+                                <Label VerticalAlignment="Center" x:Name="lblContratSearch"  Content="Contrats" FontSize="12" FontWeight="SemiBold" Margin="1,0,0,2" Padding="4,1" Background="Transparent" Foreground="{DynamicResource ThemeSearchLabelBrush}"/>
                                 <local:SearchBox x:Name="BtnContratSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
-                            </StackPanel>
-                            <DataGrid  x:Name="dgContrat" Grid.Column="1" AutoGenerateColumns="True" Background="{DynamicResource ThemeCardBrush}" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}">
+                            </DockPanel>
+                            <DataGrid  x:Name="dgContrat" RowHeight="28" BorderThickness="0" IsReadOnly="True" AutoGenerateColumns="True" Background="{DynamicResource ThemeCardBrush}" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}">
                                 <DataGrid.ContextMenu>
                                     <ContextMenu>
                                         <MenuItem Header="Résumé" Name="cmiResumeC" />
@@ -538,20 +532,16 @@
                                 </DataGrid.ContextMenu>
 
                             </DataGrid>
-                        </Grid>
+                    </DockPanel>
 
                     </Border>
-                    <Border Grid.Column="0" Background="{DynamicResource ThemeSearchPlanningBrush}" BorderBrush="{DynamicResource ThemeSearchLabelBrush}" BorderThickness="1" Padding="3" Margin="3" CornerRadius="5">
-                        <Grid >
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition MaxWidth="120"/>
-                                <ColumnDefinition/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <Label x:Name="lblPlanningSearch" Content="En poste" FontSize="12" FontWeight="Bold" Margin="1,0,0,2" Padding="4,1" Foreground="{DynamicResource ThemeSearchLabelBrush}" Background="{DynamicResource ThemeSearchTitleBrush}"/>
+                    <Border Grid.Column="0" Background="{DynamicResource ThemeSearchPlanningBrush}" BorderBrush="{DynamicResource ThemeSearchLabelBrush}" BorderThickness="0" Padding="6" Margin="4" CornerRadius="9">
+                    <DockPanel>
+                        <DockPanel x:Name="searchPlanning" Margin="0,0,6,0">
+                                <Label VerticalAlignment="Center" x:Name="lblPlanningSearch" Content="En poste" FontSize="12" FontWeight="SemiBold" Margin="1,0,0,2" Padding="4,1" Foreground="{DynamicResource ThemeSearchLabelBrush}" Background="Transparent"/>
                                 <local:SearchBox x:Name="BtnPlanningSearch" Height="34" Margin="1" Style="{StaticResource SearchButtonRounded}" />
-                            </StackPanel>
-                            <DataGrid  x:Name="dgPlanning" Grid.Column="1" AutoGenerateColumns="True" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}" Background="{DynamicResource ThemeCardBrush}">
+                            </DockPanel>
+                            <DataGrid  x:Name="dgPlanning" RowHeight="28" BorderThickness="0" IsReadOnly="True" AutoGenerateColumns="True" HeadersVisibility="None" RowBackground="{DynamicResource ThemeAlternateRowBrush}" Background="{DynamicResource ThemeCardBrush}">
                                 <DataGrid.ContextMenu>
                                     <ContextMenu>
                                         <MenuItem Header="Cette semaine" Name="cmiThisW" />
@@ -565,7 +555,7 @@
                                 </DataGrid.ContextMenu>
 
                             </DataGrid>
-                        </Grid>
+                    </DockPanel>
 
                     </Border>
 
