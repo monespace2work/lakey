@@ -325,7 +325,7 @@
                     <ColumnDefinition x:Name="colRightPanel" Width="245" MinWidth="210" MaxWidth="300"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Grid.Column="0">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Grid.Column="0">
                 <Border x:Name="bdrColonneGauche" Background="{DynamicResource ThemeHeaderBrush}" Padding="8,10" BorderBrush="{DynamicResource ThemeNavyBrush}" BorderThickness="0,0,1,0" CornerRadius="0">
                     <StackPanel>
                         <Button x:Name="btnToggleLeftPanel"
@@ -395,9 +395,21 @@
                 </ScrollViewer>
 
             </Border>
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                <Border x:Name="bdrColonneDroit" Background="{DynamicResource ThemeCardBrush}" Padding="10" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1,0,1,0" CornerRadius="0">
-                <StackPanel>
+                <Border Grid.Column="1" x:Name="bdrColonneDroit" Background="{DynamicResource ThemeCardBrush}" Padding="8,10" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1,0,1,0" CornerRadius="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid.Resources>
+                        <Style x:Key="SubmenuButton" TargetType="Button" BasedOn="{StaticResource btnSousStand}">
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                            <Setter Property="Padding" Value="8,4"/>
+                            <Setter Property="Margin" Value="0,3"/>
+                            <Setter Property="MinHeight" Value="36"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderBrush}"/>
+                        </Style>
+                    </Grid.Resources>
                     <Button x:Name="btnToggleRightPanel"
                             Content="◀"
                             ToolTip="Réduire le panneau"
@@ -407,8 +419,8 @@
                             Padding="0"
                             HorizontalAlignment="Right"
                             Click="btnToggleRightPanel_Click"/>
-                    <TextBlock x:Name="tbkRightPanelCollapsedTitle"
-                               Text="Détails/Autres"
+                    <TextBlock Grid.Row="1" x:Name="tbkRightPanelCollapsedTitle"
+                               Text="Sous-options"
                                Width="180"
                                Height="28"
                                Margin="0,10,0,0"
@@ -423,73 +435,75 @@
                             <RotateTransform Angle="90"/>
                         </TextBlock.LayoutTransform>
                     </TextBlock>
-                    <StackPanel x:Name="stpRightPanelContent">
-                    <Ellipse x:Name="elpsLoading" Width="10" Height="10" Fill="Orange" Visibility="Collapsed"/>
-                    <Button x:Name="btnRefresh" Content="ACTUALISER" ToolTip="Ctrl+Maj+A&#10;Réinitialiser les données de planning puis actualiser l'application. Une confirmation sera demandée." ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="10000" ToolTipService.ShowOnDisabled="True" Background="{DynamicResource ThemeAccentBrush}" Foreground="{DynamicResource ThemeNavyBrush}" Margin="10,5,10,7"/>
-                    <Separator/>
-                    <Button x:Name="btnCalCong" Visibility="Collapsed" Content="Point - Congés" Style="{StaticResource CongesQuickAccessButton}" Margin="10,3"/>
-                    <StackPanel x:Name="stpTBord" />
-                    <StackPanel x:Name="stpEmployes">
-                        <Button x:Name="btnEntree" Content="Embauche/Entrée" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnContrat" Content="Contrat" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnAffectation" Content="Affectation" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnPlanning" Content="Planning" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnSortie" Content="Sorties" Style="{StaticResource btnSousStand}"/>
-                    </StackPanel>
-                    <StackPanel x:Name="stpTraitement">
-                        <Button  x:Name="btnAbsence" Content="Absences" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnHeureSupp" Content="Heure Suppl." Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnConges" Content="Congés" Style="{StaticResource btnSousStand}" Visibility="Collapsed"/>
-                    </StackPanel>
-                    <StackPanel x:Name="stpClient">
-                        <Button  x:Name="btnClientContrat" Content="Contrat Clients" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnSite" Content="Site" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnPoste" Content="Poste" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnClientEtat" Content="Etat" Style="{StaticResource btnSousStand}"/>
-                    </StackPanel>
-                    <StackPanel x:Name="stpSupplement">
-                        <Button  x:Name="btnRappel" Content="Rappel" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnMemo" Content="Memo/Note" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnEvenement" Content="Evénements" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnCompta" Content="Compta" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnCnss" Content="CNSS" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnPersonnesPrevenir" Content="Autres Infos Utiles" Style="{StaticResource btnSousStand}"/>
+                    <ScrollViewer x:Name="submenuScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Margin="0,5,0,0">
+                        <StackPanel x:Name="stpRightPanelContent" Margin="0,0,4,0">
+                        <Ellipse x:Name="elpsLoading" Width="10" Height="10" Fill="Orange" Visibility="Collapsed"/>
+                        <Button x:Name="btnRefresh" Content="Actualiser" ToolTip="Ctrl+Maj+A&#10;Réinitialiser les données de planning puis actualiser l'application. Une confirmation sera demandée." ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="10000" ToolTipService.ShowOnDisabled="True" Background="{DynamicResource ThemeAccentBrush}" Foreground="{DynamicResource ThemeNavyBrush}" Margin="0,3,0,6"/>
+                        <Separator/>
+                        <Button x:Name="btnCalCong" Visibility="Collapsed" Content="Point - Congés" Style="{StaticResource CongesQuickAccessButton}" Margin="0,3"/>
+                        <StackPanel x:Name="stpTBord" />
+                        <StackPanel x:Name="stpEmployes">
+                            <Button x:Name="btnEntree" Content="Embauche/Entrée" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnContrat" Content="Contrat" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnAffectation" Content="Affectation" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnPlanning" Content="Planning" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnSortie" Content="Sorties" Style="{StaticResource SubmenuButton}"/>
+                        </StackPanel>
+                        <StackPanel x:Name="stpTraitement">
+                            <Button  x:Name="btnAbsence" Content="Absences" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnHeureSupp" Content="Heure Suppl." Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnConges" Content="Congés" Style="{StaticResource SubmenuButton}" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <StackPanel x:Name="stpClient">
+                            <Button  x:Name="btnClientContrat" Content="Contrat Clients" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnSite" Content="Site" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnPoste" Content="Poste" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnClientEtat" Content="Etat" Style="{StaticResource SubmenuButton}"/>
+                        </StackPanel>
+                        <StackPanel x:Name="stpSupplement">
+                            <Button  x:Name="btnRappel" Content="Rappel" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnMemo" Content="Memo/Note" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnEvenement" Content="Evénements" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnCompta" Content="Compta" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnCnss" Content="CNSS" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnPersonnesPrevenir" Content="Autres Infos Utiles" Style="{StaticResource SubmenuButton}"/>
 
-                    </StackPanel>
-                    <StackPanel x:Name="stpStructure">
-                        <Button x:Name="btnFonction" Content="Fonction" Style="{StaticResource btnSousStand}" />
-                        <Button x:Name="btnSociety" Content="Société" Style="{StaticResource btnSousStand}"/>
-                        <Button x:Name="btnAgency" Content="Agences" Style="{StaticResource btnSousStand}" Visibility="Collapsed"/>
-                    </StackPanel>
-                    <StackPanel x:Name="stpSetting" >
-                        <Button  x:Name="btnGeneral" Content="Global Settings" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnUser" Content="Ulilisateur" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnProfilUser" Content="Profil Ulilisateur" Style="{StaticResource btnSousStand}"/>
-                        <Button  x:Name="btnDataSets" Content="Données de base" Style="{StaticResource btnSousStand}" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <StackPanel x:Name="stpStructure">
+                            <Button x:Name="btnFonction" Content="Fonction" Style="{StaticResource SubmenuButton}" />
+                            <Button x:Name="btnSociety" Content="Société" Style="{StaticResource SubmenuButton}"/>
+                            <Button x:Name="btnAgency" Content="Agences" Style="{StaticResource SubmenuButton}" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <StackPanel x:Name="stpSetting" >
+                            <Button  x:Name="btnGeneral" Content="Paramètres" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnUser" Content="Utilisateur" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnProfilUser" Content="Profil utilisateur" Style="{StaticResource SubmenuButton}"/>
+                            <Button  x:Name="btnDataSets" Content="Données de base" Style="{StaticResource SubmenuButton}" Visibility="Collapsed"/>
 
-                    </StackPanel>
-                    <Expander x:Name="wrpRappel"
-                              Background="{DynamicResource ThemeReminderHeaderBrush}"
-                              Header="RAPPELS IMPORTANTS"
-                              MinHeight="5"
-                              MaxHeight="200"
-                              IsExpanded="True"
-                              Foreground="{DynamicResource ThemeReminderHeaderTextBrush}"
-                              BorderBrush="{DynamicResource ThemeReminderBorderBrush}"
-                              FontWeight="Bold">
-                        <TextBox x:Name="tbxRappel"
-                                 Background="{DynamicResource ThemeReminderSurfaceBrush}"
-                                 Foreground="{DynamicResource ThemeReminderTextBrush}"
-                                 BorderBrush="{DynamicResource ThemeReminderBorderBrush}"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 FontWeight="Normal" />
-                    </Expander>
+                        </StackPanel>
+                        <Expander x:Name="wrpRappel"
+                                  Background="{DynamicResource ThemeReminderHeaderBrush}"
+                                  Header="Rappels importants"
+                                  MinHeight="5"
+                                  MaxHeight="200"
+                                  IsExpanded="True"
+                                  Foreground="{DynamicResource ThemeReminderHeaderTextBrush}"
+                                  BorderBrush="{DynamicResource ThemeReminderBorderBrush}"
+                                  FontWeight="Bold">
+                            <TextBox x:Name="tbxRappel"
+                                     Background="{DynamicResource ThemeReminderSurfaceBrush}"
+                                     Foreground="{DynamicResource ThemeReminderTextBrush}"
+                                     BorderBrush="{DynamicResource ThemeReminderBorderBrush}"
+                                     VerticalScrollBarVisibility="Auto"
+                                     TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled"
+                                     FontWeight="Normal" />
+                        </Expander>
 
-                    </StackPanel>
-                </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
             </Border>
-            </ScrollViewer>
             </Grid>
             <Border x:Name="bdrBasPage" Background="{DynamicResource ThemeNavyBrush}" Grid.Column="0" Grid.Row="3" Grid.ColumnSpan="3" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0,1,0,0" Padding="6" CornerRadius="0">
                 <Grid>

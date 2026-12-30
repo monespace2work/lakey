@@ -232,8 +232,8 @@ Class MainWindow
             btnToggleLeftPanel.Content = "▶"
             btnToggleLeftPanel.ToolTip = "Développer le panneau"
         Else
-            colLeftPanel.MinWidth = 165
-            colLeftPanel.Width = New GridLength(190)
+            colLeftPanel.MinWidth = 210
+            colLeftPanel.Width = New GridLength(230)
             bdrColonneGauche.Padding = New Thickness(8, 10, 8, 10)
             stpLeftPanelContent.Visibility = Visibility.Visible
             tbkLeftPanelCollapsedTitle.Visibility = Visibility.Collapsed
@@ -253,15 +253,15 @@ Class MainWindow
             colRightPanel.MinWidth = 42
             colRightPanel.Width = New GridLength(42)
             bdrColonneDroit.Padding = New Thickness(5, 0, 5, 0)
-            stpRightPanelContent.Visibility = Visibility.Collapsed
+            submenuScroll.Visibility = Visibility.Collapsed
             tbkRightPanelCollapsedTitle.Visibility = Visibility.Visible
             btnToggleRightPanel.Content = "▶"
             btnToggleRightPanel.ToolTip = "Développer le panneau"
         Else
             colRightPanel.MinWidth = 210
             colRightPanel.Width = New GridLength(245)
-            bdrColonneDroit.Padding = New Thickness(10)
-            stpRightPanelContent.Visibility = Visibility.Visible
+            bdrColonneDroit.Padding = New Thickness(8, 10, 8, 10)
+            submenuScroll.Visibility = Visibility.Visible
             tbkRightPanelCollapsedTitle.Visibility = Visibility.Collapsed
             btnToggleRightPanel.Content = "◀"
             btnToggleRightPanel.ToolTip = "Réduire le panneau"
